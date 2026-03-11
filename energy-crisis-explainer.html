@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Global Energy Crisis Explained</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --dark: #111318;
+    --card: #1a1d24;
+    --border: #2a2d34;
+    --orange: #f97316;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --green: #22c55e;
+    --teal: #14b8a6;
+    --purple: #a855f7;
+    --white: #f8f8f8;
+    --muted: #9ca3af;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Source Sans 3', sans-serif;
+    min-height: 100vh;
+    padding: 32px 24px;
+  }
+
+  .page {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 40px;
+    position: relative;
+    padding: 32px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--orange), var(--red), var(--amber));
+  }
+
+  .header-label {
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--orange);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    color: var(--white);
+  }
+
+  .header h1 span { color: var(--orange); }
+
+  .header p {
+    font-size: 14px;
+    color: var(--muted);
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* SECTION TITLES */
+  .section-title {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--orange);
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* PART 1 — FAMILY TREE */
+  .family-tree {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 28px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .family-tree::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--orange);
+  }
+
+  .tree-root {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 8px;
+  }
+
+  .root-box {
+    background: var(--orange);
+    color: var(--black);
+    padding: 10px 28px;
+    border-radius: 2px;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    position: relative;
+  }
+
+  .root-box::after {
+    content: '';
+    position: absolute;
+    bottom: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 20px;
+    background: var(--border);
+  }
+
+  .tree-branches {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-top: 28px;
+  }
+
+  .branch {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px;
+    position: relative;
+    background: rgba(255,255,255,0.02);
+  }
+
+  .branch-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .branch-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .branch-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .branch-tag {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    display: inline-block;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .branch ul {
+    list-style: none;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .branch ul li::before {
+    content: '→ ';
+    color: var(--orange);
+  }
+
+  /* HEAT VALUES TABLE */
+  .heat-table {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+
+  .heat-rows { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+
+  .heat-row {
+    display: grid;
+    grid-template-columns: 120px 1fr 80px;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+  }
+
+  .heat-label { font-size: 13px; font-weight: 600; }
+  .heat-bar-wrap { background: rgba(255,255,255,0.06); border-radius: 2px; height: 8px; overflow: hidden; }
+  .heat-bar { height: 100%; border-radius: 2px; transition: width 1s ease; }
+  .heat-value { font-size: 12px; color: var(--muted); text-align: right; font-weight: 600; }
+
+  /* CRISIS FLOW */
+  .crisis-flow {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+
+  .flow-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+
+  .flow-step {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 16px;
+    align-items: flex-start;
+    position: relative;
+  }
+
+  .flow-step:not(:last-child) .step-line {
+    position: absolute;
+    left: 19px;
+    top: 40px;
+    bottom: -16px;
+    width: 2px;
+    background: var(--border);
+  }
+
+  .step-num {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-content {
+    padding: 8px 0 24px;
+  }
+
+  .step-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .step-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .step-impact {
+    display: inline-block;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 2px;
+    margin-top: 6px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* WHY SUPPLY RESTORATION INSUFFICIENT */
+  .stuck-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stuck-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px;
+  }
+
+  .stuck-card.bad { border-color: rgba(239,68,68,0.3); }
+  .stuck-card.good { border-color: rgba(34,197,94,0.3); }
+
+  .stuck-title {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stuck-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .stuck-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+
+  /* COUNTRY IMPACT */
+  .country-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .country-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .country-flag { font-size: 28px; margin-bottom: 8px; }
+  .country-name { font-size: 12px; font-weight: 700; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; }
+  .country-oil { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+  .country-gas { font-size: 20px; font-weight: 700; margin-bottom: 2px; }
+  .country-gas-label { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+  .risk-pill {
+    display: inline-block;
+    font-size: 9px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-top: 8px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* BOTTOM TRUTH */
+  .truth-box {
+    background: linear-gradient(135deg, rgba(249,115,22,0.1), rgba(239,68,68,0.1));
+    border: 1px solid rgba(249,115,22,0.4);
+    border-radius: 4px;
+    padding: 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .truth-box::before {
+    content: '"';
+    position: absolute;
+    top: -20px;
+    left: 20px;
+    font-family: 'Playfair Display', serif;
+    font-size: 120px;
+    color: rgba(249,115,22,0.1);
+    line-height: 1;
+  }
+
+  .truth-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(16px, 2.5vw, 22px);
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .truth-sub {
+    font-size: 12px;
+    color: var(--muted);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .tree-branches { grid-template-columns: 1fr; }
+    .stuck-grid { grid-template-columns: 1fr; }
+    .country-grid { grid-template-columns: repeat(2, 1fr); }
+    .heat-row { grid-template-columns: 90px 1fr 60px; }
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .header { animation: fadeUp 0.6s ease forwards; }
+  .family-tree { animation: fadeUp 0.6s 0.1s ease both; }
+  .heat-table { animation: fadeUp 0.6s 0.2s ease both; }
+  .crisis-flow { animation: fadeUp 0.6s 0.3s ease both; }
+  .stuck-grid { animation: fadeUp 0.6s 0.4s ease both; }
+  .country-grid { animation: fadeUp 0.6s 0.5s ease both; }
+  .truth-box { animation: fadeUp 0.6s 0.6s ease both; }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 8px 0 24px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-label">Global Energy Crisis • March 2026 • Plain Language Explainer</div>
+    <h1>Why One War Can<br><span>Freeze The Whole World</span></h1>
+    <p>A simple visual guide to understanding why blocking the Strait of Hormuz affects your cooking gas, your electricity, your food — and why simply "restoring supplies" won't fix it quickly.</p>
+  </div>
+
+  <!-- PART 1 -->
+  <div class="section-title">Part 1 — The Energy Family Tree</div>
+
+  <div class="family-tree">
+    <div class="tree-root">
+      <div class="root-box">⚫ Crude Oil & Natural Gas Underground</div>
+    </div>
+    <div class="tree-branches">
+
+      <div class="branch">
+        <div class="branch-header">
+          <div class="branch-icon" style="background:rgba(249,115,22,0.15)">🔥</div>
+          <div>
+            <div class="branch-name" style="color:#f97316">LPG</div>
+            <div style="font-size:10px;color:var(--muted)">Liquefied Petroleum Gas</div>
+          </div>
+        </div>
+        <span class="branch-tag" style="background:rgba(249,115,22,0.15);color:#f97316">From Oil Refining</span>
+        <ul>
+          <li>Propane + Butane mix</li>
+          <li>Your red/blue kitchen cylinder</li>
+          <li>Restaurants & hotels</li>
+          <li>Can be stored in tanks easily</li>
+          <li style="color:#f97316;font-weight:600">🇮🇳 India: 332 million users</li>
+        </ul>
+      </div>
+
+      <div class="branch">
+        <div class="branch-header">
+          <div class="branch-icon" style="background:rgba(59,130,246,0.15)">🚗</div>
+          <div>
+            <div class="branch-name" style="color:#3b82f6">CNG</div>
+            <div style="font-size:10px;color:var(--muted)">Compressed Natural Gas</div>
+          </div>
+        </div>
+        <span class="branch-tag" style="background:rgba(59,130,246,0.15);color:#3b82f6">From Natural Gas</span>
+        <ul>
+          <li>Same methane — just compressed</li>
+          <li>Auto rickshaws, buses, taxis</li>
+          <li>NOT cooled — just squeezed</li>
+          <li>Cheaper than petrol</li>
+          <li style="color:#3b82f6;font-weight:600">🇮🇳 Backbone of urban transport</li>
+        </ul>
+      </div>
+
+      <div class="branch">
+        <div class="branch-header">
+          <div class="branch-icon" style="background:rgba(20,184,166,0.15)">🚢</div>
+          <div>
+            <div class="branch-name" style="color:#14b8a6">LNG</div>
+            <div style="font-size:10px;color:var(--muted)">Liquefied Natural Gas</div>
+          </div>
+        </div>
+        <span class="branch-tag" style="background:rgba(20,184,166,0.15);color:#14b8a6">From Natural Gas Fields</span>
+        <ul>
+          <li>Cooled to −162°C → becomes liquid</li>
+          <li>Shipped in special cryogenic ships</li>
+          <li>Powers factories & fertilizer plants</li>
+          <li>Heats European homes</li>
+          <li style="color:#14b8a6;font-weight:600">Qatar = 20% of world supply</li>
+        </ul>
+      </div>
+
+      <div class="branch">
+        <div class="branch-header">
+          <div class="branch-icon" style="background:rgba(168,85,247,0.15)">🏠</div>
+          <div>
+            <div class="branch-name" style="color:#a855f7">PNG</div>
+            <div style="font-size:10px;color:var(--muted)">Piped Natural Gas</div>
+          </div>
+        </div>
+        <span class="branch-tag" style="background:rgba(168,85,247,0.15);color:#a855f7">From Underground Pipes</span>
+        <ul>
+          <li>Pumped directly into your home</li>
+          <li>Blue flame on your kitchen stove</li>
+          <li>Mumbai, Delhi, Bangalore cities</li>
+          <li>Cannot be stored — use immediately</li>
+          <li style="color:#a855f7;font-weight:600">Growing fast in Indian cities</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PART 2 — HEAT CAPACITY -->
+  <div class="section-title">Part 2 — Which Burns Hottest? (Heat Energy Comparison)</div>
+
+  <div class="heat-table">
+    <div class="heat-rows">
+      <div class="heat-row">
+        <div class="heat-label" style="color:#f97316">Butane (LPG)</div>
+        <div class="heat-bar-wrap"><div class="heat-bar" style="width:95%;background:linear-gradient(90deg,#f97316,#ef4444)"></div></div>
+        <div class="heat-value">49.5 MJ/kg</div>
+      </div>
+      <div class="heat-row">
+        <div class="heat-label" style="color:#f59e0b">Propane (LPG)</div>
+        <div class="heat-bar-wrap"><div class="heat-bar" style="width:90%;background:linear-gradient(90deg,#f59e0b,#f97316)"></div></div>
+        <div class="heat-value">46.4 MJ/kg</div>
+      </div>
+      <div class="heat-row">
+        <div class="heat-label" style="color:#14b8a6">LNG / CNG</div>
+        <div class="heat-bar-wrap"><div class="heat-bar" style="width:85%;background:linear-gradient(90deg,#14b8a6,#3b82f6)"></div></div>
+        <div class="heat-value">53.6 MJ/kg</div>
+      </div>
+      <div class="heat-row">
+        <div class="heat-label" style="color:#3b82f6">Petrol</div>
+        <div class="heat-bar-wrap"><div class="heat-bar" style="width:75%;background:linear-gradient(90deg,#3b82f6,#a855f7)"></div></div>
+        <div class="heat-value">44.0 MJ/kg</div>
+      </div>
+      <div class="heat-row">
+        <div class="heat-label" style="color:#6b7280">Diesel</div>
+        <div class="heat-bar-wrap"><div class="heat-bar" style="width:78%;background:linear-gradient(90deg,#6b7280,#4b5563)"></div></div>
+        <div class="heat-value">45.5 MJ/kg</div>
+      </div>
+    </div>
+    <div style="margin-top:14px;font-size:11px;color:var(--muted);border-top:1px solid var(--border);padding-top:12px;">
+      💡 <strong style="color:var(--white)">Key insight:</strong> LNG actually burns hotter than LPG — but requires −162°C cooling to transport. Butane (your kitchen cylinder) has highest heat per kg among LPG types — which is why Gulf LPG with higher butane content is preferred over US LPG which is more propane-heavy.
+    </div>
+  </div>
+
+  <!-- PART 3 — THE CRISIS CHAIN -->
+  <div class="section-title">Part 3 — How One War Blocks Your Kitchen Gas</div>
+
+  <div class="crisis-flow">
+    <div class="flow-steps">
+
+      <div class="flow-step">
+        <div class="step-line"></div>
+        <div class="step-num" style="background:rgba(239,68,68,0.2);color:#ef4444;border:2px solid rgba(239,68,68,0.4)">1</div>
+        <div class="step-content">
+          <div class="step-title">US & Israel bomb Iran — War starts Feb 28</div>
+          <div class="step-desc">Iran's air defenses, military bases and infrastructure hit. Iran retaliates with 2,000+ drones and missiles targeting US bases, Gulf state airports, oil refineries and desalination plants across 12 countries simultaneously.</div>
+          <span class="step-impact" style="background:rgba(239,68,68,0.15);color:#ef4444">Direct Military Conflict</span>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="step-line"></div>
+        <div class="step-num" style="background:rgba(249,115,22,0.2);color:#f97316;border:2px solid rgba(249,115,22,0.4)">2</div>
+        <div class="step-content">
+          <div class="step-title">Iran blocks Strait of Hormuz with mines + drones</div>
+          <div class="step-desc">The Strait of Hormuz is only 33km wide at its narrowest. 21 million barrels of oil pass through it daily — 20% of all world oil + significant LNG. Iran lays mines, fires drones at tankers. Insurance companies withdraw coverage for ALL ships. No insurance = no ships move.</div>
+          <span class="step-impact" style="background:rgba(249,115,22,0.15);color:#f97316">21M Barrels/Day Stopped</span>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="step-line"></div>
+        <div class="step-num" style="background:rgba(245,158,11,0.2);color:#f59e0b;border:2px solid rgba(245,158,11,0.4)">3</div>
+        <div class="step-content">
+          <div class="step-title">Qatar's Ras Laffan LNG facility hit by drones</div>
+          <div class="step-desc">Qatar = world's largest LNG exporter (20% of global supply). Two $500 Iranian drones hit Ras Laffan — the world's largest gas processing complex. Production stops immediately. Force Majeure declared. 20% of world LNG = gone overnight. Unlike oil — there is NO strategic LNG reserve anywhere.</div>
+          <span class="step-impact" style="background:rgba(245,158,11,0.15);color:#f59e0b">20% World LNG Gone Instantly</span>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="step-line"></div>
+        <div class="step-num" style="background:rgba(168,85,247,0.2);color:#a855f7;border:2px solid rgba(168,85,247,0.4)">4</div>
+        <div class="step-content">
+          <div class="step-title">Oil prices spike $66 → $120 in 8 days</div>
+          <div class="step-desc">Every country scrambles for alternative supply simultaneously. G7 releases strategic oil reserves — but these are oil, NOT gas. Gas has no equivalent reserve. European gas prices rise 70% in 4 days. Asian countries with only 7-14 days of LNG storage enter emergency mode. Vietnam tells workers to stay home. Pakistan industry shuts down.</div>
+          <span class="step-impact" style="background:rgba(168,85,247,0.15);color:#a855f7">+82% Oil Price in 8 Days</span>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="step-line"></div>
+        <div class="step-num" style="background:rgba(59,130,246,0.2);color:#3b82f6;border:2px solid rgba(59,130,246,0.4)">5</div>
+        <div class="step-content">
+          <div class="step-title">🇮🇳 India's restaurants close, factories cut output</div>
+          <div class="step-desc">India imports 67% of LPG — 90% of that via Hormuz. Commercial LPG supply disrupted. Hotels and restaurants in Bengaluru, Mumbai, Chennai shut kitchens. Government invokes Essential Commodities Act. Fertilizer plants cut to 70% — food prices begin rising. Power plants at 65% — electricity cuts possible. 5 state elections approaching.</div>
+          <span class="step-impact" style="background:rgba(59,130,246,0.15);color:#3b82f6">332 Million Indian Households Affected</span>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="step-num" style="background:rgba(34,197,94,0.2);color:#22c55e;border:2px solid rgba(34,197,94,0.4)">6</div>
+        <div class="step-content">
+          <div class="step-title">Financial markets crash worldwide</div>
+          <div class="step-desc">Stagflation warning issued — economy stagnating AND inflation rising simultaneously. Stock markets fall. Silver and gold spike. Every $10 oil rise = $200B annual global GDP damage. The war costs $891M per day in direct military spending + $3B per day in global economic damage. Total: nearly $4B per day bleeding from the world economy.</div>
+          <span class="step-impact" style="background:rgba(34,197,94,0.15);color:#22c55e">$4B/Day Global Economic Damage</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PART 4 — WHY STILL STUCK -->
+  <div class="section-title">Part 4 — Why Restoring Supplies Still Won't Fix It Quickly</div>
+
+  <div class="stuck-grid">
+    <div class="stuck-card bad">
+      <div class="stuck-title" style="color:#ef4444">❌ What CANNOT Be Fixed Quickly</div>
+      <div class="stuck-item">
+        <div class="stuck-dot" style="background:#ef4444"></div>
+        <div><strong style="color:var(--white)">LNG terminal restart:</strong> Ras Laffan needs 2-4 weeks to safely restart even after ceasefire. Cannot be rushed.</div>
+      </div>
+      <div class="stuck-item">
+        <div class="stuck-dot" style="background:#ef4444"></div>
+        <div><strong style="color:var(--white)">No gas reserves:</strong> Unlike oil, countries have almost no strategic LNG stockpiles. Days not months of buffer.</div>
+      </div>
+      <div class="stuck-item">
+        <div class="stuck-dot" style="background:#ef4444"></div>
+        <div><strong style="color:var(--white)">Ship insurance:</strong> War risk insurance won't return immediately after ceasefire. Takes weeks for underwriters to restore coverage.</div>
+      </div>
+      <div class="stuck-item">
+        <div class="stuck-dot" style="background:#ef4444"></div>
+        <div><strong style="color:var(--white)">New LNG capacity:</strong> USA, Canada, Mozambique new terminals = earliest 2027-2028. Cannot be accelerated.</div>
+      </div>
+      <div class="stuck-item">
+        <div class="stuck-dot" style="background:#ef4444"></div>
+        <div><strong style="color:var(--white)">Europe refilling storage:</strong> Spring-summer refilling season disrupted. Next winter heating = at risk regardless.</div>
+      </div>
+      <div class="stuck-item">
+        <div class="stuck-dot" style="background:#ef4444"></div>
+        <div><strong style="color:var(--white)">Inflation already released:</strong> Takes 18-24 months to fully work through the global economy even after oil drops.</div>
+      </div>
+    </div>
+
+    <div class="stuck-card good">
+      <div class="stuck-title" style="color:#22c55e">✅ What CAN Help Immediately</div>
+      <div class="stuck-item">
+        <div class="stuck-dot" style="background:#22c55e"></div>
+        <div><strong style="color:var(--white)">G7 oil reserves:</strong> 1.5 billion barrels can be released. Covers oil for 3-6 months. Already announced.</div>
+      </div>
+      <div class="stuck-item">
+        <div class="stuck-dot" style="background:#22c55e"></div>
+        <div><strong style="color:var(--white)">India rerouting:</strong> 70% of imports already shifted to non-Hormuz routes via Russia, West Africa, USA.</div>
+      </div>
+      <div class="stuck-item">
+        <div class="stuck-dot" style="background:#22c55e"></div>
+        <div><strong style="color:var(--white)">Refinery LPG maximization:</strong> India ordered all propane/butane from refineries → household LPG. +10-15% output.</div>
+      </div>
+      <div class="stuck-item">
+        <div class="stuck-dot" style="background:#22c55e"></div>
+        <div><strong style="color:var(--white)">Russian crude discount:</strong> India buying Russian oil at $15-20/barrel discount. US sanctions waiver issued.</div>
+      </div>
+      <div class="stuck-item">
+        <div class="stuck-dot" style="background:#22c55e"></div>
+        <div><strong style="color:var(--white)">Fuel switching:</strong> Industries switching from gas to oil/coal where possible. Reduces gas demand temporarily.</div>
+      </div>
+      <div class="stuck-item">
+        <div class="stuck-dot" style="background:#22c55e"></div>
+        <div><strong style="color:var(--white)">Solar/renewables signal:</strong> Crisis accelerating investment in energy independence. Long term solution.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PART 5 — COUNTRY IMPACT -->
+  <div class="section-title">Part 5 — Who Has How Many Days of Gas Storage?</div>
+
+  <div class="country-grid">
+    <div class="country-card">
+      <div class="country-flag">🇯🇵</div>
+      <div class="country-name">Japan</div>
+      <div class="country-oil" style="color:#22c55e">Oil: ~150 days ✅</div>
+      <div class="country-gas" style="color:#ef4444">7-10</div>
+      <div class="country-gas-label">Days LNG Storage</div>
+      <div class="risk-pill" style="background:rgba(239,68,68,0.2);color:#ef4444">Critical Risk</div>
+    </div>
+    <div class="country-card">
+      <div class="country-flag">🇰🇷</div>
+      <div class="country-name">S. Korea</div>
+      <div class="country-oil" style="color:#22c55e">Oil: ~90 days ✅</div>
+      <div class="country-gas" style="color:#ef4444">10-14</div>
+      <div class="country-gas-label">Days LNG Storage</div>
+      <div class="risk-pill" style="background:rgba(239,68,68,0.2);color:#ef4444">Critical Risk</div>
+    </div>
+    <div class="country-card">
+      <div class="country-flag">🇮🇳</div>
+      <div class="country-name">India</div>
+      <div class="country-oil" style="color:#22c55e">Oil: ~74 days ✅</div>
+      <div class="country-gas" style="color:#f97316">5-7</div>
+      <div class="country-gas-label">Days LNG Storage</div>
+      <div class="risk-pill" style="background:rgba(249,115,22,0.2);color:#f97316">High Risk</div>
+    </div>
+    <div class="country-card">
+      <div class="country-flag">🇩🇪</div>
+      <div class="country-name">Germany</div>
+      <div class="country-oil" style="color:#22c55e">Oil: ~90 days ✅</div>
+      <div class="country-gas" style="color:#f59e0b">30%</div>
+      <div class="country-gas-label">Storage Capacity Full</div>
+      <div class="risk-pill" style="background:rgba(245,158,11,0.2);color:#f59e0b">Medium Risk</div>
+    </div>
+    <div class="country-card">
+      <div class="country-flag">🇵🇰</div>
+      <div class="country-name">Pakistan</div>
+      <div class="country-oil" style="color:#f59e0b">Oil: ~20 days ⚠️</div>
+      <div class="country-gas" style="color:#ef4444">3-5</div>
+      <div class="country-gas-label">Days LNG Storage</div>
+      <div class="risk-pill" style="background:rgba(239,68,68,0.2);color:#ef4444">Severe Risk</div>
+    </div>
+    <div class="country-card">
+      <div class="country-flag">🇺🇸</div>
+      <div class="country-name">USA</div>
+      <div class="country-oil" style="color:#22c55e">Oil: ~90 days ✅</div>
+      <div class="country-gas" style="color:#22c55e">Domestic</div>
+      <div class="country-gas-label">Producer — Safe</div>
+      <div class="risk-pill" style="background:rgba(34,197,94,0.2);color:#22c55e">Low Risk</div>
+    </div>
+  </div>
+
+  <!-- BOTTOM TRUTH -->
+  <div class="truth-box">
+    <div class="truth-text">
+      Two $500 drones at Ras Laffan did more lasting damage to the world economy than 1,000 oil tanker disruptions — because oil has strategic reserves, but gas has none.
+    </div>
+    <div class="truth-sub">
+      Even after a ceasefire: LNG terminals need weeks to restart • Insurance takes weeks to restore • Inflation takes 18-24 months to unwind • Europe's next winter storage season is already missed • The world pays long after the shooting stops.
+    </div>
+    <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(249,115,22,0.3);display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:center;">
+      <div>
+        <div style="font-size:22px;font-weight:700;color:#f97316">$891M</div>
+        <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">US Daily War Cost</div>
+      </div>
+      <div>
+        <div style="font-size:22px;font-weight:700;color:#ef4444">$3B</div>
+        <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Daily Global Damage</div>
+      </div>
+      <div>
+        <div style="font-size:22px;font-weight:700;color:#f59e0b">0</div>
+        <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Countries That Voted For This</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:20px;font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;">
+    Based on analysis • March 2026 • For educational purposes
+  </div>
+
+</div>
+</body>
+</html>

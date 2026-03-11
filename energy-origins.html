@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Where Energy Comes From — A Field Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --parchment: #f2ead8;
+  --parchment-dark: #e8dcc4;
+  --parchment-deeper: #ddd0b4;
+  --ink: #1c1508;
+  --ink-mid: #3a2e18;
+  --ink-light: #6b5c3e;
+  --rule: #c4b48a;
+
+  --crude: #3d1f00;
+  --crude-mid: #7a3d00;
+  --crude-light: #c47a2a;
+  --crude-pale: #f0d4a0;
+
+  --gas: #003d4a;
+  --gas-mid: #006b7a;
+  --gas-light: #2ab8cc;
+  --gas-pale: #c0eaf0;
+
+  --lng: #002a4a;
+  --lng-mid: #00508a;
+  --lng-light: #3a9fd4;
+  --lng-pale: #bcdff5;
+
+  --lpg: #2a1a00;
+  --lpg-mid: #6b4400;
+  --lpg-light: #e08020;
+  --lpg-pale: #f8d8a0;
+
+  --coal: #1a1a1a;
+  --coal-mid: #3d3d3d;
+  --coal-light: #8a8a8a;
+  --coal-pale: #d4d4d4;
+
+  --nuclear: #1a2a00;
+  --nuclear-mid: #3d6600;
+  --nuclear-light: #7acc00;
+  --nuclear-pale: #d8f0a0;
+
+  --renew: #003020;
+  --renew-mid: #006644;
+  --renew-light: #20c070;
+  --renew-pale: #b0f0d0;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--parchment);
+  color: var(--ink);
+  font-family: 'Cormorant Garamond', serif;
+  overflow-x: hidden;
+}
+
+/* ── NOISE TEXTURE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+}
+
+/* ── HERO ── */
+.hero {
+  padding: 56px 40px 40px;
+  border-bottom: 2px solid var(--ink);
+  position: relative;
+  background: linear-gradient(180deg, #e8dcc4 0%, var(--parchment) 100%);
+}
+.hero-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  margin-bottom: 12px;
+}
+.hero-title {
+  font-size: clamp(38px, 6vw, 72px);
+  font-weight: 300;
+  line-height: 1.0;
+  letter-spacing: -1px;
+  max-width: 800px;
+  margin-bottom: 16px;
+}
+.hero-title em { font-style: italic; font-weight: 600; }
+.hero-sub {
+  font-size: 18px;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--ink-mid);
+  max-width: 600px;
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+.hero-rule { width: 60px; height: 2px; background: var(--ink); margin-bottom: 20px; }
+.hero-intro {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink-mid);
+  max-width: 680px;
+  line-height: 1.8;
+  column-count: 2;
+  column-gap: 32px;
+}
+
+/* ── GLOBAL SHARE BAR ── */
+.share-bar-section {
+  padding: 28px 40px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--parchment-dark);
+}
+.share-bar-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  margin-bottom: 16px;
+}
+.share-bar {
+  display: flex;
+  height: 36px;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid rgba(0,0,0,0.15);
+  margin-bottom: 10px;
+}
+.share-seg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.9);
+  transition: filter 0.2s;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.share-seg:hover { filter: brightness(1.1); }
+.share-seg span { font-size: 8px; margin-right: 4px; }
+.share-labels {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.share-label-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--ink-mid);
+}
+.share-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── ENERGY CARDS GRID ── */
+.cards-section {
+  padding: 0 40px 60px;
+}
+
+.section-divider {
+  padding: 32px 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.section-divider-line { flex: 1; height: 1px; background: var(--rule); }
+.section-divider-text {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  white-space: nowrap;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 2px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+}
+
+/* ── ENERGY CARD ── */
+.energy-card {
+  background: var(--parchment);
+  padding: 0;
+  cursor: pointer;
+  transition: background 0.2s;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+.energy-card:hover { background: var(--parchment-dark); }
+
+/* Colored top stripe */
+.card-stripe {
+  height: 5px;
+  width: 100%;
+}
+
+.card-header {
+  padding: 20px 24px 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.card-icon {
+  font-size: 36px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.card-header-right { text-align: right; }
+.card-category {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.card-share-big {
+  font-family: 'DM Mono', monospace;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
+}
+.card-share-label {
+  font-size: 10px;
+  color: var(--ink-light);
+}
+
+.card-title {
+  padding: 10px 24px 0;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  line-height: 1.1;
+}
+.card-subtitle {
+  padding: 3px 24px 0;
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--ink-light);
+}
+
+/* ORIGIN SECTION */
+.card-origin {
+  margin: 16px 24px 0;
+  padding: 14px 16px;
+  border-radius: 2px;
+  border-left: 3px solid;
+}
+.origin-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.origin-text {
+  font-size: 13px;
+  line-height: 1.65;
+  font-weight: 400;
+}
+
+/* FORMATION TIMELINE */
+.card-timeline {
+  margin: 14px 24px 0;
+}
+.timeline-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  margin-bottom: 8px;
+}
+.timeline-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.timeline-track {
+  flex: 1;
+  height: 6px;
+  background: var(--parchment-deeper);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.timeline-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 1s ease;
+}
+.timeline-val {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--ink-light);
+  white-space: nowrap;
+  width: 80px;
+  text-align: right;
+}
+
+/* PRODUCERS TABLE */
+.card-producers {
+  margin: 14px 24px 20px;
+}
+.producers-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+}
+.producer-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--parchment-deeper);
+}
+.producer-row:last-child { border-bottom: none; margin-bottom: 0; }
+.producer-rank {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--ink-light);
+  width: 14px;
+  flex-shrink: 0;
+}
+.producer-flag { font-size: 16px; flex-shrink: 0; }
+.producer-name {
+  font-size: 13px;
+  font-weight: 600;
+  flex: 1;
+  line-height: 1;
+}
+.producer-output {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--ink-mid);
+  white-space: nowrap;
+}
+.producer-bar-wrap {
+  width: 70px;
+  height: 4px;
+  background: var(--parchment-deeper);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.producer-bar {
+  height: 100%;
+  border-radius: 2px;
+}
+
+/* FACT STRIP */
+.card-facts {
+  margin: 0 24px 20px;
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--parchment-deeper);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.fact-item {
+  flex: 1;
+  padding: 8px 10px;
+  border-right: 1px solid var(--parchment-deeper);
+  text-align: center;
+}
+.fact-item:last-child { border-right: none; }
+.fact-val {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+  display: block;
+  margin-bottom: 2px;
+}
+.fact-label {
+  font-size: 9px;
+  color: var(--ink-light);
+  line-height: 1.3;
+}
+
+/* ── TOOLTIP ── */
+.tooltip {
+  position: fixed;
+  background: var(--ink);
+  color: var(--parchment);
+  border-radius: 2px;
+  padding: 10px 14px;
+  font-size: 12px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  max-width: 240px;
+  z-index: 1000;
+  font-family: 'Cormorant Garamond', serif;
+  line-height: 1.5;
+}
+.tooltip.visible { opacity: 1; }
+
+/* ── FOOTER ── */
+.footer {
+  background: var(--ink);
+  color: var(--parchment-dark);
+  padding: 28px 40px;
+  font-size: 11px;
+  display: flex;
+  gap: 40px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.footer-block { flex: 1; min-width: 200px; }
+.footer-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--crude-light);
+  margin-bottom: 8px;
+}
+.footer p { line-height: 1.7; color: var(--rule); }
+
+/* ANIMATIONS */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.energy-card {
+  animation: fadeSlideUp 0.5s ease both;
+}
+.energy-card:nth-child(1) { animation-delay: 0.05s; }
+.energy-card:nth-child(2) { animation-delay: 0.10s; }
+.energy-card:nth-child(3) { animation-delay: 0.15s; }
+.energy-card:nth-child(4) { animation-delay: 0.20s; }
+.energy-card:nth-child(5) { animation-delay: 0.25s; }
+.energy-card:nth-child(6) { animation-delay: 0.30s; }
+.energy-card:nth-child(7) { animation-delay: 0.35s; }
+
+/* Hover lift */
+.energy-card { box-shadow: 0 0 0 rgba(0,0,0,0); }
+.energy-card:hover { box-shadow: 0 4px 24px rgba(0,0,0,0.12); z-index: 2; }
+
+@media (max-width: 700px) {
+  .hero { padding: 32px 20px 28px; }
+  .hero-intro { column-count: 1; }
+  .cards-section { padding: 0 20px 40px; }
+  .share-bar-section { padding: 20px; }
+  .cards-grid { grid-template-columns: 1fr; }
+  .footer { padding: 24px 20px; flex-direction: column; gap: 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">A Visual Field Guide · Energy Origins & Production · 2024 Data</div>
+  <h1 class="hero-title">Where does <em>energy</em><br>come from?</h1>
+  <p class="hero-sub">How the earth makes it, how long it takes, and who pulls it out of the ground.</p>
+  <div class="hero-rule"></div>
+  <p class="hero-intro">Every light you turn on, every stove you cook at, every plane you take — all of it traces back to the same question: what is the original source? Some energy took 300 million years to form. Some took a single afternoon of sunlight. The differences in how each type forms in nature determine everything: where it is found, who controls it, how it can be transported, and why disrupting it in one place can darken cities on the other side of the world.</p>
+</div>
+
+<!-- GLOBAL SHARE BAR -->
+<div class="share-bar-section">
+  <div class="share-bar-title">Global Primary Energy Mix — 2024 (% of total energy consumed worldwide)</div>
+  <div class="share-bar">
+    <div class="share-seg" style="background:#7a3d00; width:31%" title="Crude Oil 31%"><span>🛢</span>31%</div>
+    <div class="share-seg" style="background:#444;  width:26%" title="Coal 26%"><span>⬛</span>26%</div>
+    <div class="share-seg" style="background:#006b7a; width:23%" title="Natural Gas 23%"><span>🔥</span>23%</div>
+    <div class="share-seg" style="background:#006644; width:7%"  title="Hydro 7%"><span>💧</span>7%</div>
+    <div class="share-seg" style="background:#3d6600; width:6%"  title="Nuclear 6%"><span>⚛</span>6%</div>
+    <div class="share-seg" style="background:#20c070; width:5%"  title="Wind+Solar 5%"><span>☀</span>5%</div>
+    <div class="share-seg" style="background:#8b5e00; width:2%"  title="Other 2%"></div>
+  </div>
+  <div class="share-labels">
+    <div class="share-label-item"><div class="share-dot" style="background:#7a3d00"></div>Crude Oil 31%</div>
+    <div class="share-label-item"><div class="share-dot" style="background:#444"></div>Coal 26%</div>
+    <div class="share-label-item"><div class="share-dot" style="background:#006b7a"></div>Natural Gas 23%</div>
+    <div class="share-label-item"><div class="share-dot" style="background:#006644"></div>Hydropower 7%</div>
+    <div class="share-label-item"><div class="share-dot" style="background:#3d6600"></div>Nuclear 6%</div>
+    <div class="share-label-item"><div class="share-dot" style="background:#20c070"></div>Wind + Solar 5%</div>
+  </div>
+</div>
+
+<!-- CARDS -->
+<div class="cards-section">
+
+  <div class="section-divider">
+    <div class="section-divider-line"></div>
+    <div class="section-divider-text">Fossil Fuels — Formed over millions of years</div>
+    <div class="section-divider-line"></div>
+  </div>
+
+  <div class="cards-grid">
+
+    <!-- ═══ CRUDE OIL ═══ -->
+    <div class="energy-card">
+      <div class="card-stripe" style="background:var(--crude-light)"></div>
+      <div class="card-header">
+        <div class="card-icon">🛢️</div>
+        <div class="card-header-right">
+          <div class="card-category" style="color:var(--crude-mid)">Fossil Fuel</div>
+          <div class="card-share-big" style="color:var(--crude-mid)">31%</div>
+          <div class="card-share-label">of world energy</div>
+        </div>
+      </div>
+      <div class="card-title">Crude Oil</div>
+      <div class="card-subtitle">Petroleum · Black Gold · Texas Tea</div>
+
+      <div class="card-origin" style="background:var(--crude-pale); border-color:var(--crude-light)">
+        <div class="origin-label" style="color:var(--crude-mid)">How Nature Makes It</div>
+        <div class="origin-text">Tiny marine creatures — algae, plankton, zooplankton — die and sink to the ocean floor over millions of years. Buried under sediment, they are slowly compressed and cooked by the earth's heat (50–150°C). Over 50–300 million years, the organic matter transforms into liquid hydrocarbons. Oil pools in porous rock formations, trapped under impermeable "cap rock." We drill through the cap, and it flows — or is pumped — to the surface.</div>
+      </div>
+
+      <div class="card-timeline">
+        <div class="timeline-label">Formation time</div>
+        <div class="timeline-bar">
+          <div class="timeline-track"><div class="timeline-fill" style="width:90%;background:var(--crude-light)"></div></div>
+          <div class="timeline-val">50–300M years</div>
+        </div>
+        <div class="timeline-bar">
+          <div class="timeline-track"><div class="timeline-fill" style="width:30%;background:var(--crude-light)"></div></div>
+          <div class="timeline-val">~1 barrel / 6yrs*</div>
+        </div>
+      </div>
+
+      <div class="card-producers">
+        <div class="producers-label"><span>Top Producers 2024</span><span>Million bbl/day</span></div>
+        <div class="producer-row">
+          <div class="producer-rank">1</div><div class="producer-flag">🇺🇸</div>
+          <div class="producer-name">United States</div>
+          <div class="producer-output">13.3M bpd</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:100%;background:var(--crude-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">2</div><div class="producer-flag">🇸🇦</div>
+          <div class="producer-name">Saudi Arabia</div>
+          <div class="producer-output">12.1M bpd</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:91%;background:var(--crude-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">3</div><div class="producer-flag">🇷🇺</div>
+          <div class="producer-name">Russia</div>
+          <div class="producer-output">10.9M bpd</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:82%;background:var(--crude-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">4</div><div class="producer-flag">🇨🇦</div>
+          <div class="producer-name">Canada</div>
+          <div class="producer-output">5.6M bpd</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:42%;background:var(--crude-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">5</div><div class="producer-flag">🇮🇶</div>
+          <div class="producer-name">Iraq</div>
+          <div class="producer-output">4.6M bpd</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:35%;background:var(--crude-light)"></div></div>
+        </div>
+      </div>
+
+      <div class="card-facts">
+        <div class="fact-item"><span class="fact-val" style="color:var(--crude-mid)">102.8M</span><span class="fact-label">bpd consumed<br>globally</span></div>
+        <div class="fact-item"><span class="fact-val" style="color:var(--crude-mid)">1.7T</span><span class="fact-label">barrels proven<br>reserves</span></div>
+        <div class="fact-item"><span class="fact-val" style="color:var(--crude-mid)">~50yr</span><span class="fact-label">reserves at<br>current use</span></div>
+      </div>
+    </div>
+
+    <!-- ═══ NATURAL GAS / LNG ═══ -->
+    <div class="energy-card">
+      <div class="card-stripe" style="background:var(--gas-light)"></div>
+      <div class="card-header">
+        <div class="card-icon">🔥</div>
+        <div class="card-header-right">
+          <div class="card-category" style="color:var(--gas-mid)">Fossil Fuel · Gas</div>
+          <div class="card-share-big" style="color:var(--gas-mid)">23%</div>
+          <div class="card-share-label">of world energy</div>
+        </div>
+      </div>
+      <div class="card-title">Natural Gas</div>
+      <div class="card-subtitle">Piped gas · LNG · The fuel powering electricity & kitchens</div>
+
+      <div class="card-origin" style="background:var(--gas-pale); border-color:var(--gas-light)">
+        <div class="origin-label" style="color:var(--gas-mid)">How Nature Makes It</div>
+        <div class="origin-text">Natural gas forms the same way as oil — from ancient marine organisms buried and cooked underground — but at higher temperatures (over 150°C), the organic matter "cracks" further into lighter molecules. The result is mostly methane (CH₄). Gas often sits above oil reservoirs, or in its own underground pockets. It is also released from coal beds. When cooled to −162°C, it shrinks to 1/600th its volume and becomes LNG — liquid natural gas that can be loaded onto ships and sent anywhere in the world.</div>
+      </div>
+
+      <div class="card-timeline">
+        <div class="timeline-label">Formation time · Transport forms</div>
+        <div class="timeline-bar">
+          <div class="timeline-track"><div class="timeline-fill" style="width:90%;background:var(--gas-light)"></div></div>
+          <div class="timeline-val">50–300M years</div>
+        </div>
+        <div class="timeline-bar">
+          <div class="timeline-track"><div class="timeline-fill" style="width:55%;background:var(--gas-light)"></div></div>
+          <div class="timeline-val">Pipeline or −162°C ship</div>
+        </div>
+      </div>
+
+      <div class="card-producers">
+        <div class="producers-label"><span>Top LNG Exporters 2024</span><span>Million tonnes/yr</span></div>
+        <div class="producer-row">
+          <div class="producer-rank">1</div><div class="producer-flag">🇺🇸</div>
+          <div class="producer-name">United States</div>
+          <div class="producer-output">102 MT/yr</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:100%;background:var(--gas-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">2</div><div class="producer-flag">🇶🇦</div>
+          <div class="producer-name">Qatar ⛔</div>
+          <div class="producer-output">77 MT/yr</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:75%;background:var(--gas-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">3</div><div class="producer-flag">🇦🇺</div>
+          <div class="producer-name">Australia</div>
+          <div class="producer-output">80 MT/yr</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:78%;background:var(--gas-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">4</div><div class="producer-flag">🇷🇺</div>
+          <div class="producer-name">Russia</div>
+          <div class="producer-output">32 MT/yr</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:31%;background:var(--gas-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">5</div><div class="producer-flag">🇲🇾</div>
+          <div class="producer-name">Malaysia</div>
+          <div class="producer-output">26 MT/yr</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:25%;background:var(--gas-light)"></div></div>
+        </div>
+      </div>
+
+      <div class="card-facts">
+        <div class="fact-item"><span class="fact-val" style="color:var(--gas-mid)">411 MT</span><span class="fact-label">global LNG<br>trade 2024</span></div>
+        <div class="fact-item"><span class="fact-val" style="color:var(--gas-mid)">−162°C</span><span class="fact-label">LNG liquefaction<br>temperature</span></div>
+        <div class="fact-item"><span class="fact-val" style="color:var(--gas-mid)">NO</span><span class="fact-label">strategic<br>reserve exists</span></div>
+      </div>
+    </div>
+
+    <!-- ═══ LPG ═══ -->
+    <div class="energy-card">
+      <div class="card-stripe" style="background:var(--lpg-light)"></div>
+      <div class="card-header">
+        <div class="card-icon">🔵</div>
+        <div class="card-header-right">
+          <div class="card-category" style="color:var(--lpg-mid)">Refinery Byproduct</div>
+          <div class="card-share-big" style="color:var(--lpg-mid)">~3%</div>
+          <div class="card-share-label">of world energy</div>
+        </div>
+      </div>
+      <div class="card-title">LPG</div>
+      <div class="card-subtitle">Liquefied Petroleum Gas · The cooking cylinder</div>
+
+      <div class="card-origin" style="background:var(--lpg-pale); border-color:var(--lpg-light)">
+        <div class="origin-label" style="color:var(--lpg-mid)">How Nature Makes It (& How We Refine It)</div>
+        <div class="origin-text">LPG is not found pure in nature — it is a byproduct of two industrial processes. First: crude oil refining. When crude oil is heated in a distillation tower, LPG (propane + butane) boils off first at low temperatures before petrol and diesel. Second: natural gas processing. Raw wellhead gas contains heavier molecules which are stripped out. The result is propane (C₃H₈) and butane (C₄H₁₀) — gases at room temperature that compress into liquid under modest pressure. The red or blue cylinder in 3.5 billion homes worldwide.</div>
+      </div>
+
+      <div class="card-timeline">
+        <div class="timeline-label">Origin chain · State at room temperature</div>
+        <div class="timeline-bar">
+          <div class="timeline-track"><div class="timeline-fill" style="width:90%;background:var(--lpg-light)"></div></div>
+          <div class="timeline-val">Crude oil → refinery</div>
+        </div>
+        <div class="timeline-bar">
+          <div class="timeline-track"><div class="timeline-fill" style="width:60%;background:var(--lpg-light)"></div></div>
+          <div class="timeline-val">Gas at 1 atm pressure</div>
+        </div>
+      </div>
+
+      <div class="card-producers">
+        <div class="producers-label"><span>Top LPG Producers 2024</span><span>Million tonnes/yr</span></div>
+        <div class="producer-row">
+          <div class="producer-rank">1</div><div class="producer-flag">🇺🇸</div>
+          <div class="producer-name">United States</div>
+          <div class="producer-output">95 MT/yr</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:100%;background:var(--lpg-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">2</div><div class="producer-flag">🇸🇦</div>
+          <div class="producer-name">Saudi Arabia ⛔</div>
+          <div class="producer-output">35 MT/yr</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:37%;background:var(--lpg-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">3</div><div class="producer-flag">🇷🇺</div>
+          <div class="producer-name">Russia</div>
+          <div class="producer-output">19 MT/yr</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:20%;background:var(--lpg-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">4</div><div class="producer-flag">🇨🇳</div>
+          <div class="producer-name">China</div>
+          <div class="producer-output">18 MT/yr</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:19%;background:var(--lpg-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">5</div><div class="producer-flag">🇦🇪</div>
+          <div class="producer-name">UAE ⛔</div>
+          <div class="producer-output">14 MT/yr</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:15%;background:var(--lpg-light)"></div></div>
+        </div>
+      </div>
+
+      <div class="card-facts">
+        <div class="fact-item"><span class="fact-val" style="color:var(--lpg-mid)">3.5B</span><span class="fact-label">people cook<br>with LPG</span></div>
+        <div class="fact-item"><span class="fact-val" style="color:var(--lpg-mid)">49.5</span><span class="fact-label">MJ/kg — butane<br>heat value</span></div>
+        <div class="fact-item"><span class="fact-val" style="color:var(--lpg-mid)">332M</span><span class="fact-label">Indian LPG<br>households</span></div>
+      </div>
+    </div>
+
+    <!-- ═══ COAL ═══ -->
+    <div class="energy-card">
+      <div class="card-stripe" style="background:var(--coal-light)"></div>
+      <div class="card-header">
+        <div class="card-icon">⬛</div>
+        <div class="card-header-right">
+          <div class="card-category" style="color:var(--coal-mid)">Fossil Fuel · Solid</div>
+          <div class="card-share-big" style="color:var(--coal-mid)">26%</div>
+          <div class="card-share-label">of world energy</div>
+        </div>
+      </div>
+      <div class="card-title">Coal</div>
+      <div class="card-subtitle">The original industrial fuel — still #2 globally</div>
+
+      <div class="card-origin" style="background:var(--coal-pale); border-color:var(--coal-light)">
+        <div class="origin-label" style="color:var(--coal-mid)">How Nature Makes It</div>
+        <div class="origin-text">Coal forms from ancient forests — not from the sea. 300–360 million years ago, in the Carboniferous period, vast swamps of giant ferns and trees died and accumulated in oxygen-poor water. Without oxygen, the wood did not fully decay. Instead it formed peat. Buried under sediment for millions of years, the peat was compressed and heated — first into lignite (brown coal), then bituminous coal, then anthracite. Unlike oil, coal is a solid. It is mined from the ground, not pumped. This makes it geographically widespread — found on every inhabited continent.</div>
+      </div>
+
+      <div class="card-timeline">
+        <div class="timeline-label">Formation time</div>
+        <div class="timeline-bar">
+          <div class="timeline-track"><div class="timeline-fill" style="width:95%;background:var(--coal-light)"></div></div>
+          <div class="timeline-val">300–360M years</div>
+        </div>
+      </div>
+
+      <div class="card-producers">
+        <div class="producers-label"><span>Top Producers 2024</span><span>Million tonnes/yr</span></div>
+        <div class="producer-row">
+          <div class="producer-rank">1</div><div class="producer-flag">🇨🇳</div>
+          <div class="producer-name">China</div>
+          <div class="producer-output">4,560 MT/yr</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:100%;background:var(--coal-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">2</div><div class="producer-flag">🇮🇳</div>
+          <div class="producer-name">India</div>
+          <div class="producer-output">997 MT/yr</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:22%;background:var(--coal-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">3</div><div class="producer-flag">🇺🇸</div>
+          <div class="producer-name">United States</div>
+          <div class="producer-output">577 MT/yr</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:13%;background:var(--coal-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">4</div><div class="producer-flag">🇦🇺</div>
+          <div class="producer-name">Australia</div>
+          <div class="producer-output">413 MT/yr</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:9%;background:var(--coal-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">5</div><div class="producer-flag">🇮🇩</div>
+          <div class="producer-name">Indonesia</div>
+          <div class="producer-output">775 MT/yr</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:17%;background:var(--coal-light)"></div></div>
+        </div>
+      </div>
+
+      <div class="card-facts">
+        <div class="fact-item"><span class="fact-val" style="color:var(--coal-mid)">1.1T</span><span class="fact-label">tonnes proven<br>reserves</span></div>
+        <div class="fact-item"><span class="fact-val" style="color:var(--coal-mid)">133yr</span><span class="fact-label">reserves at<br>current use</span></div>
+        <div class="fact-item"><span class="fact-val" style="color:var(--coal-mid)">#1</span><span class="fact-label">CO₂ emitter<br>per unit energy</span></div>
+      </div>
+    </div>
+
+    <!-- ═══ NUCLEAR ═══ -->
+    <div class="energy-card">
+      <div class="card-stripe" style="background:var(--nuclear-light)"></div>
+      <div class="card-header">
+        <div class="card-icon">⚛️</div>
+        <div class="card-header-right">
+          <div class="card-category" style="color:var(--nuclear-mid)">Fission Energy</div>
+          <div class="card-share-big" style="color:var(--nuclear-mid)">6%</div>
+          <div class="card-share-label">of world energy</div>
+        </div>
+      </div>
+      <div class="card-title">Nuclear</div>
+      <div class="card-subtitle">Uranium fission — the most energy-dense source known</div>
+
+      <div class="card-origin" style="background:var(--nuclear-pale); border-color:var(--nuclear-light)">
+        <div class="origin-label" style="color:var(--nuclear-mid)">How Nature Makes It</div>
+        <div class="origin-text">Uranium-235 was forged in exploding stars (supernovae) billions of years before our solar system existed. It was distributed through the universe, eventually settling into the earth's crust. Unlike fossil fuels, it is not biological — it is stellar debris. In a nuclear plant, a neutron strikes a U-235 nucleus, splitting it and releasing enormous heat plus 2–3 more neutrons, which split more nuclei — a chain reaction. One kilogram of uranium fuel contains the same energy as 2,700 tonnes of coal. Zero carbon emissions during operation.</div>
+      </div>
+
+      <div class="card-timeline">
+        <div class="timeline-label">Origin age · Energy density vs coal</div>
+        <div class="timeline-bar">
+          <div class="timeline-track"><div class="timeline-fill" style="width:100%;background:var(--nuclear-light)"></div></div>
+          <div class="timeline-val">Forged in stars — billions of yrs</div>
+        </div>
+        <div class="timeline-bar">
+          <div class="timeline-track"><div class="timeline-fill" style="width:100%;background:var(--nuclear-light)"></div></div>
+          <div class="timeline-val">2,700× denser than coal</div>
+        </div>
+      </div>
+
+      <div class="card-producers">
+        <div class="producers-label"><span>Top Nuclear Power Producers</span><span>TWh/yr</span></div>
+        <div class="producer-row">
+          <div class="producer-rank">1</div><div class="producer-flag">🇺🇸</div>
+          <div class="producer-name">United States</div>
+          <div class="producer-output">778 TWh</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:100%;background:var(--nuclear-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">2</div><div class="producer-flag">🇨🇳</div>
+          <div class="producer-name">China</div>
+          <div class="producer-output">432 TWh</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:55%;background:var(--nuclear-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">3</div><div class="producer-flag">🇫🇷</div>
+          <div class="producer-name">France</div>
+          <div class="producer-output">360 TWh</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:46%;background:var(--nuclear-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">4</div><div class="producer-flag">🇷🇺</div>
+          <div class="producer-name">Russia</div>
+          <div class="producer-output">224 TWh</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:29%;background:var(--nuclear-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">5</div><div class="producer-flag">🇰🇷</div>
+          <div class="producer-name">South Korea</div>
+          <div class="producer-output">180 TWh</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:23%;background:var(--nuclear-light)"></div></div>
+        </div>
+      </div>
+
+      <div class="card-facts">
+        <div class="fact-item"><span class="fact-val" style="color:var(--nuclear-mid)">440</span><span class="fact-label">reactors<br>operating</span></div>
+        <div class="fact-item"><span class="fact-val" style="color:var(--nuclear-mid)">0g</span><span class="fact-label">CO₂ per<br>kWh (operation)</span></div>
+        <div class="fact-item"><span class="fact-val" style="color:var(--nuclear-mid)">130yr</span><span class="fact-label">uranium<br>reserves</span></div>
+      </div>
+    </div>
+
+    <div class="section-divider" style="grid-column:1/-1">
+      <div class="section-divider-line"></div>
+      <div class="section-divider-text">Renewables — Powered by ongoing natural forces</div>
+      <div class="section-divider-line"></div>
+    </div>
+
+    <!-- ═══ HYDROPOWER ═══ -->
+    <div class="energy-card">
+      <div class="card-stripe" style="background:var(--renew-light)"></div>
+      <div class="card-header">
+        <div class="card-icon">💧</div>
+        <div class="card-header-right">
+          <div class="card-category" style="color:var(--renew-mid)">Renewable</div>
+          <div class="card-share-big" style="color:var(--renew-mid)">7%</div>
+          <div class="card-share-label">of world energy</div>
+        </div>
+      </div>
+      <div class="card-title">Hydropower</div>
+      <div class="card-subtitle">The sun's energy, borrowed through water</div>
+
+      <div class="card-origin" style="background:var(--renew-pale); border-color:var(--renew-light)">
+        <div class="origin-label" style="color:var(--renew-mid)">How Nature Makes It</div>
+        <div class="origin-text">The sun heats ocean water, which evaporates and rises. Wind carries it inland where it cools and falls as rain or snow on mountains. Gravity pulls the water downhill. A dam captures this falling water and channels it through turbines — converting the sun's original heat energy, through the medium of water, into electricity. No combustion, no fuel, no emissions. The sun replenishes it continuously. The limitation: you need the right geography — mountains, rainfall, rivers. You cannot build a dam in a desert.</div>
+      </div>
+
+      <div class="card-producers">
+        <div class="producers-label"><span>Top Producers 2024</span><span>TWh/yr</span></div>
+        <div class="producer-row">
+          <div class="producer-rank">1</div><div class="producer-flag">🇨🇳</div>
+          <div class="producer-name">China</div>
+          <div class="producer-output">1,320 TWh</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:100%;background:var(--renew-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">2</div><div class="producer-flag">🇧🇷</div>
+          <div class="producer-name">Brazil</div>
+          <div class="producer-output">400 TWh</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:30%;background:var(--renew-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">3</div><div class="producer-flag">🇨🇦</div>
+          <div class="producer-name">Canada</div>
+          <div class="producer-output">382 TWh</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:29%;background:var(--renew-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">4</div><div class="producer-flag">🇺🇸</div>
+          <div class="producer-name">United States</div>
+          <div class="producer-output">255 TWh</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:19%;background:var(--renew-light)"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">5</div><div class="producer-flag">🇷🇺</div>
+          <div class="producer-name">Russia</div>
+          <div class="producer-output">195 TWh</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:15%;background:var(--renew-light)"></div></div>
+        </div>
+      </div>
+
+      <div class="card-facts">
+        <div class="fact-item"><span class="fact-val" style="color:var(--renew-mid)">∞</span><span class="fact-label">fuel source<br>is free</span></div>
+        <div class="fact-item"><span class="fact-val" style="color:var(--renew-mid)">60yr</span><span class="fact-label">typical dam<br>lifespan</span></div>
+        <div class="fact-item"><span class="fact-val" style="color:var(--renew-mid)">16%</span><span class="fact-label">of global<br>electricity</span></div>
+      </div>
+    </div>
+
+    <!-- ═══ WIND + SOLAR ═══ -->
+    <div class="energy-card">
+      <div class="card-stripe" style="background:linear-gradient(90deg,#f5c500,#20c070)"></div>
+      <div class="card-header">
+        <div class="card-icon">☀️</div>
+        <div class="card-header-right">
+          <div class="card-category" style="color:#3d6600">Renewable · Fast Growing</div>
+          <div class="card-share-big" style="color:#3d6600">5%</div>
+          <div class="card-share-label">of world energy · doubling fast</div>
+        </div>
+      </div>
+      <div class="card-title">Wind + Solar</div>
+      <div class="card-subtitle">Direct harvest of the sun — the fastest growing energy source in history</div>
+
+      <div class="card-origin" style="background:#f0fce8; border-color:#7acc00">
+        <div class="origin-label" style="color:#3d6600">How Nature Makes It</div>
+        <div class="origin-text"><strong>Solar:</strong> The sun fuses hydrogen into helium 150 million km away, releasing photons. Those photons strike a silicon solar cell, knocking electrons loose — direct current electricity. No moving parts. No combustion. The sun delivers 10,000× more energy to earth's surface than all of humanity uses. <strong>Wind:</strong> The sun heats different parts of earth's surface unevenly. Hot air rises, cool air rushes in — wind. A turbine's blades convert that airflow into rotational motion, which spins a generator. Both are inexhaustible for the lifetime of our civilization.</div>
+      </div>
+
+      <div class="card-producers">
+        <div class="producers-label"><span>Top Solar + Wind Producers</span><span>GW installed</span></div>
+        <div class="producer-row">
+          <div class="producer-rank">1</div><div class="producer-flag">🇨🇳</div>
+          <div class="producer-name">China</div>
+          <div class="producer-output">1,600 GW</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:100%;background:#7acc00"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">2</div><div class="producer-flag">🇺🇸</div>
+          <div class="producer-name">United States</div>
+          <div class="producer-output">450 GW</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:28%;background:#7acc00"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">3</div><div class="producer-flag">🇩🇪</div>
+          <div class="producer-name">Germany</div>
+          <div class="producer-output">220 GW</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:14%;background:#7acc00"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">4</div><div class="producer-flag">🇮🇳</div>
+          <div class="producer-name">India</div>
+          <div class="producer-output">190 GW</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:12%;background:#7acc00"></div></div>
+        </div>
+        <div class="producer-row">
+          <div class="producer-rank">5</div><div class="producer-flag">🇯🇵</div>
+          <div class="producer-name">Japan</div>
+          <div class="producer-output">130 GW</div>
+          <div class="producer-bar-wrap"><div class="producer-bar" style="width:8%;background:#7acc00"></div></div>
+        </div>
+      </div>
+
+      <div class="card-facts">
+        <div class="fact-item"><span class="fact-val" style="color:#3d6600">10,000×</span><span class="fact-label">sun delivers vs<br>world need</span></div>
+        <div class="fact-item"><span class="fact-val" style="color:#3d6600">−90%</span><span class="fact-label">solar cost<br>since 2010</span></div>
+        <div class="fact-item"><span class="fact-val" style="color:#3d6600">+20%</span><span class="fact-label">capacity added<br>in 2024 alone</span></div>
+      </div>
+    </div>
+
+  </div><!-- /cards-grid -->
+</div><!-- /cards-section -->
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-block">
+    <div class="footer-title">Data Sources</div>
+    <p>Energy Institute Statistical Review of World Energy 2024 · IEA World Energy Outlook 2024 · IGU World LNG Report 2024 · IRENA Renewable Capacity Statistics 2024 · World Nuclear Association 2024 · PPAC India · EIA International Energy Statistics</p>
+  </div>
+  <div class="footer-block">
+    <div class="footer-title">War Disruption Note</div>
+    <p>⛔ marks production facilities with reported disruptions as of Q1 2026. All production figures reflect 2024 baseline capacity data from the Energy Institute Statistical Review and IEA.</p>
+  </div>
+  <div class="footer-block">
+    <div class="footer-title">This Is Part Of</div>
+    <p>A three-part series on global energy: (1) Energy Origins & Production — this page · (2) Who Needs Whose Energy — the Dependency Matrix · (3) Sankey Flow Diagram — the bottlenecks</p>
+  </div>
+</div>
+
+</body>
+</html>

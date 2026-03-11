@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Who Needs Whose Energy — Global Dependency Matrix</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --ink: #1a1208;
+  --ink-light: #3d3425;
+  --muted: #8a7d6b;
+  --rule: #c8bfb0;
+  --paper: #faf8f4;
+  --paper-warm: #f5f0e8;
+  --paper-dark: #ede8de;
+  --red-deep: #8b1a1a;
+  --red: #c0392b;
+  --red-mid: #e05b3a;
+  --red-light: #f0896a;
+  --red-pale: #f9c4b0;
+  --red-faint: #fde8e0;
+  --green: #2d6a4f;
+  --blue: #1a4a7a;
+  --amber: #8b5e00;
+  --col-w: 58px;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Source Sans 3', sans-serif;
+  padding: 32px 24px 48px;
+  min-height: 100vh;
+}
+
+.page { max-width: 980px; margin: 0 auto; }
+
+/* ── MASTHEAD ── */
+.masthead {
+  border-top: 4px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  padding: 14px 0 12px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.masthead-title {
+  font-family: 'Libre Baskerville', serif;
+  font-size: clamp(22px, 3.5vw, 34px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+}
+.masthead-title em { font-style: italic; color: var(--red); }
+.masthead-meta {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: right;
+  line-height: 1.6;
+  flex-shrink: 0;
+}
+
+.deck {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 14px;
+  font-style: italic;
+  color: var(--ink-light);
+  line-height: 1.6;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 14px;
+  margin-bottom: 22px;
+}
+
+/* ── LEGEND ROW ── */
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.legend-swatch {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 6px;
+}
+.swatch {
+  width: 18px; height: 14px;
+  border-radius: 2px;
+  border: 1px solid rgba(0,0,0,0.08);
+}
+.legend-divider { width: 1px; height: 16px; background: var(--rule); margin: 0 8px; }
+
+/* ── TABS ── */
+.tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 22px;
+}
+.tab {
+  padding: 7px 18px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-bottom: none;
+  color: var(--muted);
+  background: transparent;
+  font-family: 'Source Sans 3', sans-serif;
+  transition: all 0.15s;
+  position: relative;
+  bottom: -2px;
+}
+.tab:hover { color: var(--ink); }
+.tab.active {
+  color: var(--ink);
+  background: var(--paper);
+  border-color: var(--ink);
+  border-bottom-color: var(--paper);
+}
+
+/* ── MATRIX WRAPPER ── */
+.matrix-section { display: none; }
+.matrix-section.active { display: block; }
+
+/* ── MATRIX TABLE ── */
+.matrix-scroll { overflow-x: auto; }
+.matrix-wrap {
+  position: relative;
+  margin-bottom: 8px;
+}
+
+table.matrix {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 11px;
+}
+
+/* Column header (exporters) */
+.col-header-row th {
+  padding: 0;
+  vertical-align: bottom;
+  font-weight: 600;
+}
+.col-header-spacer { width: 160px; min-width: 160px; }
+
+.col-header {
+  width: var(--col-w);
+  min-width: var(--col-w);
+  height: 110px;
+  position: relative;
+}
+.col-header-inner {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-45deg);
+  transform-origin: center bottom;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.3px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.col-flag { font-size: 14px; }
+
+/* Row headers (importers) */
+.row-header {
+  text-align: left;
+  padding: 6px 12px 6px 0;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 12px;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: middle;
+}
+.row-header-inner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.row-flag { font-size: 16px; }
+.row-name { font-size: 12px; font-weight: 700; }
+.row-sub { font-size: 10px; color: var(--muted); font-weight: 400; }
+
+/* Data cells */
+td.cell {
+  width: var(--col-w);
+  min-width: var(--col-w);
+  height: 42px;
+  text-align: center;
+  vertical-align: middle;
+  border: 1px solid rgba(255,255,255,0.6);
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+  position: relative;
+  border-bottom: 1px solid var(--paper);
+}
+td.cell:hover {
+  transform: scale(1.08);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  z-index: 10;
+  border-radius: 2px;
+}
+.cell-val {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  display: block;
+}
+.cell-label {
+  font-size: 8px;
+  opacity: 0.75;
+  display: block;
+  margin-top: 2px;
+  letter-spacing: 0.3px;
+}
+td.cell.na {
+  background: var(--paper-dark) !important;
+  cursor: default;
+}
+td.cell.na:hover { transform: none; box-shadow: none; }
+.na-dash { color: var(--muted); font-size: 14px; }
+
+/* Color scale */
+.d0  { background: var(--paper-dark); }
+.d1  { background: #fce9e2; color: #5a1a0a; }
+.d2  { background: #f9cfc3; color: #5a1a0a; }
+.d3  { background: #f5a98e; color: #4a1208; }
+.d4  { background: #ee7a55; color: #fff; }
+.d5  { background: #e04e2a; color: #fff; }
+.d6  { background: #c0391c; color: #fff; }
+.d7  { background: #961d0c; color: #fff; }
+
+/* War disruption overlay */
+.disrupted {
+  position: relative;
+}
+.disrupted::after {
+  content: '⛔';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 9px;
+  line-height: 1;
+}
+
+/* Section dividers */
+tr.section-sep td, tr.section-sep th {
+  border-top: 2px solid var(--ink);
+  padding-top: 4px;
+}
+tr.section-label td {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 8px 0 2px;
+  border-bottom: none;
+}
+
+/* ── TOOLTIP ── */
+.tooltip {
+  position: fixed;
+  background: #fffdf9;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  padding: 14px 18px;
+  font-size: 12px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  max-width: 280px;
+  z-index: 1000;
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.15);
+}
+.tooltip.visible { opacity: 1; }
+.tooltip-hed {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  line-height: 1.3;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 6px;
+}
+.tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 3px;
+  font-size: 11px;
+}
+.tt-label { color: var(--muted); }
+.tt-val { font-weight: 700; }
+.tooltip-note {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 8px;
+  font-style: italic;
+  line-height: 1.5;
+  border-top: 1px solid var(--rule);
+  padding-top: 6px;
+}
+
+/* ── FOOTNOTES ── */
+.footnotes {
+  margin-top: 20px;
+  border-top: 1px solid var(--rule);
+  padding-top: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 24px;
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.fn { display: flex; gap: 6px; }
+.fn-num { font-weight: 700; color: var(--ink-light); flex-shrink: 0; }
+
+/* ── INSIGHT BOX ── */
+.insight {
+  background: var(--paper-warm);
+  border-left: 3px solid var(--red);
+  padding: 12px 16px;
+  margin: 16px 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.insight strong { font-weight: 700; color: var(--red-deep); }
+
+/* ── SUMMARY BARS ── */
+.summary-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  margin-bottom: 22px;
+}
+.summary-cell {
+  background: var(--paper);
+  padding: 12px 14px;
+  text-align: center;
+}
+.summary-val {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 24px;
+  font-weight: 700;
+  display: block;
+  line-height: 1;
+  margin-bottom: 3px;
+}
+.summary-label {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ── RISK COLUMN ── */
+.risk-col {
+  padding: 6px 8px;
+  text-align: center;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: middle;
+}
+.risk-pill {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 3px 7px;
+  border-radius: 2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.risk-critical { background: var(--red); color: #fff; }
+.risk-high { background: #f5a98e; color: var(--red-deep); }
+.risk-medium { background: #fce9e2; color: var(--red-deep); }
+.risk-low { background: #e8f5ee; color: var(--green); }
+
+/* col header for risk */
+.risk-header {
+  width: 70px; min-width: 70px;
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- MASTHEAD -->
+<div class="masthead">
+  <div class="masthead-title">Who Needs Whose <em>Energy</em> — and What Breaks When It Stops</div>
+  <div class="masthead-meta">
+    Global Energy Dependency Matrix<br>
+    Sources: IEA · IGU · EIA · 2024–25 Data<br>
+    War disruption layer: March 2026
+  </div>
+</div>
+<div class="deck">
+  A single table that shows every major importing nation's dependence on each exporting nation — for crude oil, liquefied natural gas (LNG) and LPG cooking gas. Darker red means higher dependency. The ⛔ symbol marks supply routes currently disrupted by the Iran–Israel war.
+</div>
+
+<!-- SUMMARY STATS -->
+<div class="summary-row">
+  <div class="summary-cell">
+    <span class="summary-val" style="color:var(--red)">21M</span>
+    <span class="summary-label">Barrels/day through Hormuz</span>
+  </div>
+  <div class="summary-cell">
+    <span class="summary-val" style="color:var(--red)">20%</span>
+    <span class="summary-label">World LNG offline (Qatar)</span>
+  </div>
+  <div class="summary-cell">
+    <span class="summary-val" style="color:var(--amber)">48</span>
+    <span class="summary-label">Nations import via Hormuz</span>
+  </div>
+  <div class="summary-cell">
+    <span class="summary-val" style="color:var(--blue)">7</span>
+    <span class="summary-label">Days avg Asian LNG storage</span>
+  </div>
+  <div class="summary-cell">
+    <span class="summary-val" style="color:var(--green)">$120</span>
+    <span class="summary-label">Oil peak price (Brent, Mar 26)</span>
+  </div>
+</div>
+
+<!-- INSIGHT -->
+<div class="insight">
+  <strong>How to read this:</strong> Each row is a country that buys energy. Each column is a country that sells it. The number inside each cell is what percentage of that importer's total supply comes from that exporter. <strong>The darker the red, the more dependent — and the more vulnerable.</strong> A country with many dark cells has spread its risk. A country with one very dark cell has put all its eggs in one basket.
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('oil',this)">🛢️ Crude Oil</button>
+  <button class="tab" onclick="switchTab('lng',this)">🧊 LNG (Natural Gas)</button>
+  <button class="tab" onclick="switchTab('lpg',this)">🔵 LPG (Cooking Gas)</button>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- OIL TAB -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="matrix-section active" id="tab-oil">
+
+  <div class="legend-row">
+    <span style="font-weight:700;font-size:11px;color:var(--ink)">Dependency level:</span>
+    <div class="legend-swatch"><div class="swatch" style="background:#fce9e2"></div> &lt;10%</div>
+    <div class="legend-swatch"><div class="swatch" style="background:#f5a98e"></div> 10–25%</div>
+    <div class="legend-swatch"><div class="swatch" style="background:#ee7a55"></div> 25–40%</div>
+    <div class="legend-swatch"><div class="swatch" style="background:#e04e2a"></div> 40–55%</div>
+    <div class="legend-swatch"><div class="swatch" style="background:#961d0c"></div> &gt;55%</div>
+    <div class="legend-divider"></div>
+    <span>⛔ = currently disrupted by war</span>
+    <div class="legend-divider"></div>
+    <span style="background:var(--paper-dark);padding:2px 6px;border-radius:2px">— = not a significant supplier</span>
+  </div>
+
+  <div class="matrix-scroll">
+  <table class="matrix">
+    <thead>
+      <tr class="col-header-row">
+        <th class="col-header-spacer">
+          <div style="font-size:10px;color:var(--muted);padding-bottom:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase">IMPORTER ↓ &nbsp; EXPORTER →</div>
+        </th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🇸🇦</span>Saudi Arabia</div></th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🇷🇺</span>Russia</div></th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🇮🇶</span>Iraq</div></th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🇦🇪</span>UAE</div></th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🇺🇸</span>USA</div></th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🇳🇬</span>Nigeria</div></th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🇰🇼</span>Kuwait</div></th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🇧🇷</span>Brazil</div></th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🇳🇴</span>Norway</div></th>
+        <th class="risk-header"><div style="font-size:10px;font-weight:700;color:var(--ink);padding-bottom:8px">WAR<br>RISK</div></th>
+      </tr>
+    </thead>
+    <tbody>
+
+      <!-- ASIA -->
+      <tr class="section-label"><td colspan="11" style="padding-left:0"><span>ASIA — PACIFIC</span></td></tr>
+
+      <tr onclick="showDetail(event,'china-oil')">
+        <th class="row-header">
+          <div class="row-header-inner">
+            <span class="row-flag">🇨🇳</span>
+            <div><div class="row-name">China</div><div class="row-sub">11.1M bpd imported</div></div>
+          </div>
+        </th>
+        <td class="cell d4 disrupted" data-tip="china-saudi-oil"><span class="cell-val">17%</span><span class="cell-label">1.9M bpd</span></td>
+        <td class="cell d6" data-tip="china-russia-oil"><span class="cell-val">19%</span><span class="cell-label">2.1M bpd</span></td>
+        <td class="cell d4 disrupted" data-tip="china-iraq-oil"><span class="cell-val">11%</span><span class="cell-label">1.2M bpd</span></td>
+        <td class="cell d2 disrupted"><span class="cell-val">7%</span><span class="cell-label">0.8M bpd</span></td>
+        <td class="cell d1"><span class="cell-val">3%</span><span class="cell-label">0.3M bpd</span></td>
+        <td class="cell d3"><span class="cell-val">9%</span><span class="cell-label">1.0M bpd</span></td>
+        <td class="cell d2 disrupted"><span class="cell-val">6%</span><span class="cell-label">0.7M bpd</span></td>
+        <td class="cell d2"><span class="cell-val">6%</span><span class="cell-label">0.7M bpd</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="risk-col"><span class="risk-pill risk-high">High</span></td>
+      </tr>
+
+      <tr onclick="showDetail(event,'india-oil')">
+        <th class="row-header">
+          <div class="row-header-inner">
+            <span class="row-flag">🇮🇳</span>
+            <div><div class="row-name">India</div><div class="row-sub">5.0M bpd imported</div></div>
+          </div>
+        </th>
+        <td class="cell d4 disrupted"><span class="cell-val">16%</span><span class="cell-label">0.8M bpd</span></td>
+        <td class="cell d6"><span class="cell-val">36%</span><span class="cell-label">1.8M bpd</span></td>
+        <td class="cell d4 disrupted"><span class="cell-val">20%</span><span class="cell-label">1.0M bpd</span></td>
+        <td class="cell d2 disrupted"><span class="cell-val">7%</span><span class="cell-label">0.4M bpd</span></td>
+        <td class="cell d1"><span class="cell-val">4%</span><span class="cell-label">0.2M bpd</span></td>
+        <td class="cell d2"><span class="cell-val">7%</span><span class="cell-label">0.4M bpd</span></td>
+        <td class="cell d1 disrupted"><span class="cell-val">3%</span><span class="cell-label">0.2M bpd</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="risk-col"><span class="risk-pill risk-high">High</span></td>
+      </tr>
+
+      <tr onclick="showDetail(event,'japan-oil')">
+        <th class="row-header">
+          <div class="row-header-inner">
+            <span class="row-flag">🇯🇵</span>
+            <div><div class="row-name">Japan</div><div class="row-sub">2.9M bpd imported</div></div>
+          </div>
+        </th>
+        <td class="cell d5 disrupted"><span class="cell-val">39%</span><span class="cell-label">1.1M bpd</span></td>
+        <td class="cell d1"><span class="cell-val">4%</span><span class="cell-label">0.1M bpd</span></td>
+        <td class="cell d4 disrupted"><span class="cell-val">14%</span><span class="cell-label">0.4M bpd</span></td>
+        <td class="cell d3 disrupted"><span class="cell-val">11%</span><span class="cell-label">0.3M bpd</span></td>
+        <td class="cell d2"><span class="cell-val">8%</span><span class="cell-label">0.2M bpd</span></td>
+        <td class="cell d1"><span class="cell-val">3%</span><span class="cell-label">0.1M bpd</span></td>
+        <td class="cell d3 disrupted"><span class="cell-val">9%</span><span class="cell-label">0.3M bpd</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="risk-col"><span class="risk-pill risk-critical">Critical</span></td>
+      </tr>
+
+      <tr onclick="showDetail(event,'korea-oil')">
+        <th class="row-header">
+          <div class="row-header-inner">
+            <span class="row-flag">🇰🇷</span>
+            <div><div class="row-name">South Korea</div><div class="row-sub">2.8M bpd imported</div></div>
+          </div>
+        </th>
+        <td class="cell d5 disrupted"><span class="cell-val">32%</span><span class="cell-label">0.9M bpd</span></td>
+        <td class="cell d2"><span class="cell-val">8%</span><span class="cell-label">0.2M bpd</span></td>
+        <td class="cell d4 disrupted"><span class="cell-val">15%</span><span class="cell-label">0.4M bpd</span></td>
+        <td class="cell d3 disrupted"><span class="cell-val">10%</span><span class="cell-label">0.3M bpd</span></td>
+        <td class="cell d2"><span class="cell-val">8%</span><span class="cell-label">0.2M bpd</span></td>
+        <td class="cell d1"><span class="cell-val">4%</span><span class="cell-label">0.1M bpd</span></td>
+        <td class="cell d2 disrupted"><span class="cell-val">7%</span><span class="cell-label">0.2M bpd</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="risk-col"><span class="risk-pill risk-critical">Critical</span></td>
+      </tr>
+
+      <tr onclick="showDetail(event,'pak-oil')">
+        <th class="row-header">
+          <div class="row-header-inner">
+            <span class="row-flag">🇵🇰</span>
+            <div><div class="row-name">Pakistan</div><div class="row-sub">0.3M bpd imported</div></div>
+          </div>
+        </th>
+        <td class="cell d6 disrupted"><span class="cell-val">40%</span><span class="cell-label">0.1M bpd</span></td>
+        <td class="cell d2"><span class="cell-val">8%</span><span class="cell-label">—</span></td>
+        <td class="cell d4 disrupted"><span class="cell-val">22%</span><span class="cell-label">—</span></td>
+        <td class="cell d2 disrupted"><span class="cell-val">8%</span><span class="cell-label">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="risk-col"><span class="risk-pill risk-critical">Critical</span></td>
+      </tr>
+
+      <!-- EUROPE -->
+      <tr class="section-sep section-label"><td colspan="11"><span>EUROPE</span></td></tr>
+
+      <tr onclick="showDetail(event,'germany-oil')">
+        <th class="row-header">
+          <div class="row-header-inner">
+            <span class="row-flag">🇩🇪</span>
+            <div><div class="row-name">Germany</div><div class="row-sub">1.9M bpd imported</div></div>
+          </div>
+        </th>
+        <td class="cell d1 disrupted"><span class="cell-val">5%</span><span class="cell-label">—</span></td>
+        <td class="cell d3"><span class="cell-val">12%</span><span class="cell-label">0.2M bpd</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell d4"><span class="cell-val">16%</span><span class="cell-label">0.3M bpd</span></td>
+        <td class="cell d3"><span class="cell-val">12%</span><span class="cell-label">0.2M bpd</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell d2"><span class="cell-val">6%</span><span class="cell-label">—</span></td>
+        <td class="cell d4"><span class="cell-val">18%</span><span class="cell-label">0.3M bpd</span></td>
+        <td class="risk-col"><span class="risk-pill risk-low">Low</span></td>
+      </tr>
+
+      <tr onclick="showDetail(event,'uk-oil')">
+        <th class="row-header">
+          <div class="row-header-inner">
+            <span class="row-flag">🇬🇧</span>
+            <div><div class="row-name">United Kingdom</div><div class="row-sub">0.9M bpd imported</div></div>
+          </div>
+        </th>
+        <td class="cell d1 disrupted"><span class="cell-val">5%</span><span class="cell-label">—</span></td>
+        <td class="cell d2"><span class="cell-val">9%</span><span class="cell-label">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell d3"><span class="cell-val">14%</span><span class="cell-label">—</span></td>
+        <td class="cell d3"><span class="cell-val">13%</span><span class="cell-label">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell d5"><span class="cell-val">28%</span><span class="cell-label">0.3M bpd</span></td>
+        <td class="risk-col"><span class="risk-pill risk-low">Low</span></td>
+      </tr>
+
+      <!-- AMERICAS -->
+      <tr class="section-sep section-label"><td colspan="11"><span>AMERICAS</span></td></tr>
+
+      <tr onclick="showDetail(event,'usa-import-oil')">
+        <th class="row-header">
+          <div class="row-header-inner">
+            <span class="row-flag">🇺🇸</span>
+            <div><div class="row-name">United States</div><div class="row-sub">6.5M bpd imported</div></div>
+          </div>
+        </th>
+        <td class="cell d1 disrupted"><span class="cell-val">4%</span><span class="cell-label">—</span></td>
+        <td class="cell d1"><span class="cell-val">3%</span><span class="cell-label">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na" style="background:#e8f5ee"><span style="font-size:9px;color:var(--green);font-weight:700">DOMESTIC</span></td>
+        <td class="cell d2"><span class="cell-val">7%</span><span class="cell-label">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell d3"><span class="cell-val">14%</span><span class="cell-label">0.9M bpd</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="risk-col"><span class="risk-pill risk-low">Low</span></td>
+      </tr>
+
+    </tbody>
+  </table>
+  </div>
+
+  <div class="footnotes">
+    <div class="fn"><span class="fn-num">1</span><span>⛔ marks supply routes affected by Strait of Hormuz blockage (Iran–Israel war, Feb–Mar 2026). Ships insured, routes open, but disrupted.</span></div>
+    <div class="fn"><span class="fn-num">2</span><span>India's Russian oil share jumped from 0.2% (2021) to 36% (2024) following Ukraine war sanctions creating discount buying opportunity.</span></div>
+    <div class="fn"><span class="fn-num">3</span><span>Japan and South Korea import 95% of energy. Gulf disruption affects them more severely than any other developed economy.</span></div>
+    <div class="fn"><span class="fn-num">4</span><span>Sources: IEA Oil Market Report 2024; Energy Institute Statistical Review of World Energy 2024; EIA country data.</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- LNG TAB -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="matrix-section" id="tab-lng">
+
+  <div class="legend-row">
+    <span style="font-weight:700;font-size:11px;color:var(--ink)">Dependency level:</span>
+    <div class="legend-swatch"><div class="swatch" style="background:#fce9e2"></div> &lt;10%</div>
+    <div class="legend-swatch"><div class="swatch" style="background:#f5a98e"></div> 10–25%</div>
+    <div class="legend-swatch"><div class="swatch" style="background:#ee7a55"></div> 25–40%</div>
+    <div class="legend-swatch"><div class="swatch" style="background:#e04e2a"></div> 40–55%</div>
+    <div class="legend-swatch"><div class="swatch" style="background:#961d0c"></div> &gt;55%</div>
+    <div class="legend-divider"></div>
+    <span>⛔ = currently disrupted · % = share of total LNG imports</span>
+  </div>
+
+  <div class="insight">
+    <strong>Key difference from oil:</strong> IEA member countries are required to hold strategic petroleum reserves equivalent to 90 days of net imports. No equivalent strategic reserve requirement exists for LNG. Countries hold only what fits in their regasification terminal storage tanks — typically 5–14 days of national consumption. This structural difference means LNG supply adjustments must be addressed through procurement rather than reserve drawdown.
+  </div>
+
+  <div class="matrix-scroll">
+  <table class="matrix">
+    <thead>
+      <tr class="col-header-row">
+        <th class="col-header-spacer">
+          <div style="font-size:10px;color:var(--muted);padding-bottom:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase">IMPORTER ↓ &nbsp; EXPORTER →</div>
+        </th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🇶🇦</span>Qatar ⛔</div></th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🇺🇸</span>USA</div></th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🇦🇺</span>Australia</div></th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🇷🇺</span>Russia</div></th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🇲🇾</span>Malaysia</div></th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🇳🇬</span>Nigeria</div></th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🇳🇴</span>Norway</div></th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🇩🇿</span>Algeria</div></th>
+        <th class="risk-header"><div style="font-size:10px;font-weight:700;color:var(--ink);padding-bottom:8px">DAYS<br>STORAGE</div></th>
+      </tr>
+    </thead>
+    <tbody>
+
+      <tr class="section-label"><td colspan="10"><span>ASIA — PACIFIC (Most Vulnerable)</span></td></tr>
+
+      <tr onclick="showDetail(event,'japan-lng')">
+        <th class="row-header">
+          <div class="row-header-inner">
+            <span class="row-flag">🇯🇵</span>
+            <div><div class="row-name">Japan</div><div class="row-sub">75 MT/yr — World #1 importer</div></div>
+          </div>
+        </th>
+        <td class="cell d4 disrupted"><span class="cell-val">13%</span><span class="cell-label">9.8 MT</span></td>
+        <td class="cell d2"><span class="cell-val">9%</span><span class="cell-label">6.8 MT</span></td>
+        <td class="cell d7"><span class="cell-val">39%</span><span class="cell-label">29.3 MT</span></td>
+        <td class="cell d2"><span class="cell-val">7%</span><span class="cell-label">5.3 MT</span></td>
+        <td class="cell d3"><span class="cell-val">10%</span><span class="cell-label">7.5 MT</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="risk-col"><div style="font-size:18px;font-weight:700;color:var(--red)">7–10</div><div style="font-size:9px;color:var(--muted)">days</div></td>
+      </tr>
+
+      <tr onclick="showDetail(event,'china-lng')">
+        <th class="row-header">
+          <div class="row-header-inner">
+            <span class="row-flag">🇨🇳</span>
+            <div><div class="row-name">China</div><div class="row-sub">71 MT/yr — World #2 importer</div></div>
+          </div>
+        </th>
+        <td class="cell d3 disrupted"><span class="cell-val">11%</span><span class="cell-label">7.8 MT</span></td>
+        <td class="cell d2"><span class="cell-val">9%</span><span class="cell-label">6.4 MT</span></td>
+        <td class="cell d4"><span class="cell-val">28%</span><span class="cell-label">19.9 MT</span></td>
+        <td class="cell d2"><span class="cell-val">8%</span><span class="cell-label">5.7 MT</span></td>
+        <td class="cell d3"><span class="cell-val">9%</span><span class="cell-label">6.4 MT</span></td>
+        <td class="cell d1"><span class="cell-val">4%</span><span class="cell-label">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="risk-col"><div style="font-size:18px;font-weight:700;color:var(--amber)">14–21</div><div style="font-size:9px;color:var(--muted)">days</div></td>
+      </tr>
+
+      <tr onclick="showDetail(event,'korea-lng')">
+        <th class="row-header">
+          <div class="row-header-inner">
+            <span class="row-flag">🇰🇷</span>
+            <div><div class="row-name">South Korea</div><div class="row-sub">44 MT/yr — World #3 importer</div></div>
+          </div>
+        </th>
+        <td class="cell d5 disrupted"><span class="cell-val">35%</span><span class="cell-label">15.4 MT</span></td>
+        <td class="cell d3"><span class="cell-val">12%</span><span class="cell-label">5.3 MT</span></td>
+        <td class="cell d4"><span class="cell-val">15%</span><span class="cell-label">6.6 MT</span></td>
+        <td class="cell d1"><span class="cell-val">5%</span><span class="cell-label">—</span></td>
+        <td class="cell d3"><span class="cell-val">12%</span><span class="cell-label">5.3 MT</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="risk-col"><div style="font-size:18px;font-weight:700;color:var(--red)">10–14</div><div style="font-size:9px;color:var(--muted)">days</div></td>
+      </tr>
+
+      <tr onclick="showDetail(event,'india-lng')">
+        <th class="row-header">
+          <div class="row-header-inner">
+            <span class="row-flag">🇮🇳</span>
+            <div><div class="row-name">India</div><div class="row-sub">21 MT/yr imported</div></div>
+          </div>
+        </th>
+        <td class="cell d6 disrupted"><span class="cell-val">44%</span><span class="cell-label">9.2 MT</span></td>
+        <td class="cell d2"><span class="cell-val">8%</span><span class="cell-label">1.7 MT</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell d1"><span class="cell-val">4%</span><span class="cell-label">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="risk-col"><div style="font-size:18px;font-weight:700;color:var(--red)">5–7</div><div style="font-size:9px;color:var(--muted)">days</div></td>
+      </tr>
+
+      <tr onclick="showDetail(event,'pak-lng')">
+        <th class="row-header">
+          <div class="row-header-inner">
+            <span class="row-flag">🇵🇰</span>
+            <div><div class="row-name">Pakistan</div><div class="row-sub">7 MT/yr imported</div></div>
+          </div>
+        </th>
+        <td class="cell d7 disrupted"><span class="cell-val">58%</span><span class="cell-label">4.1 MT</span></td>
+        <td class="cell d2"><span class="cell-val">9%</span><span class="cell-label">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell d1"><span class="cell-val">5%</span><span class="cell-label">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="risk-col"><div style="font-size:18px;font-weight:700;color:var(--red)">3–5</div><div style="font-size:9px;color:var(--muted)">days</div></td>
+      </tr>
+
+      <tr class="section-sep section-label"><td colspan="10"><span>EUROPE</span></td></tr>
+
+      <tr onclick="showDetail(event,'europe-lng')">
+        <th class="row-header">
+          <div class="row-header-inner">
+            <span class="row-flag">🇪🇺</span>
+            <div><div class="row-name">Europe (total)</div><div class="row-sub">130 MT/yr imported</div></div>
+          </div>
+        </th>
+        <td class="cell d3 disrupted"><span class="cell-val">14%</span><span class="cell-label">18.2 MT</span></td>
+        <td class="cell d6"><span class="cell-val">46%</span><span class="cell-label">59.8 MT</span></td>
+        <td class="cell d1"><span class="cell-val">4%</span><span class="cell-label">—</span></td>
+        <td class="cell d2"><span class="cell-val">6%</span><span class="cell-label">7.8 MT</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell d2"><span class="cell-val">8%</span><span class="cell-label">10.4 MT</span></td>
+        <td class="cell d3"><span class="cell-val">12%</span><span class="cell-label">15.6 MT</span></td>
+        <td class="cell d2"><span class="cell-val">7%</span><span class="cell-label">9.1 MT</span></td>
+        <td class="risk-col"><div style="font-size:18px;font-weight:700;color:var(--amber)">30%</div><div style="font-size:9px;color:var(--muted)">storage full</div></td>
+      </tr>
+
+    </tbody>
+  </table>
+  </div>
+
+  <div class="footnotes">
+    <div class="fn"><span class="fn-num">1</span><span>Qatar's Ras Laffan facility shut down March 4, 2026 — Force Majeure declared on all LNG contracts. 77 MT/year capacity offline.</span></div>
+    <div class="fn"><span class="fn-num">2</span><span>Unlike oil, there is NO global strategic LNG reserve. Countries hold only what fits in their regasification terminal tanks — days, not months.</span></div>
+    <div class="fn"><span class="fn-num">3</span><span>Europe storage at 30% capacity (Mar 2026) — needs to refill to 85%+ by November for winter. Spring refill season now disrupted.</span></div>
+    <div class="fn"><span class="fn-num">4</span><span>Sources: IGU World LNG Report 2024; GIIGNL Annual Report 2025; IEA Gas Market Report Q1 2025.</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- LPG TAB -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="matrix-section" id="tab-lpg">
+
+  <div class="insight">
+    <strong>LPG = Your cooking cylinder.</strong> It comes from refining crude oil — the red/blue cylinder in 332 million Indian homes, and billions more worldwide. Unlike LNG, it can be stored more easily — but still requires imports for most of Asia. India currently producing only 40% of its needs domestically.
+  </div>
+
+  <div class="matrix-scroll">
+  <table class="matrix">
+    <thead>
+      <tr class="col-header-row">
+        <th class="col-header-spacer">
+          <div style="font-size:10px;color:var(--muted);padding-bottom:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase">IMPORTER ↓ &nbsp; EXPORTER →</div>
+        </th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🇸🇦</span>Saudi Arabia</div></th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🇦🇪</span>UAE</div></th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🇰🇼</span>Kuwait</div></th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🇺🇸</span>USA</div></th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🇦🇺</span>Australia</div></th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🇶🇦</span>Qatar</div></th>
+        <th class="col-header"><div class="col-header-inner"><span class="col-flag">🏭</span>Domestic</div></th>
+        <th class="risk-header"><div style="font-size:10px;font-weight:700;color:var(--ink);padding-bottom:8px">WAR<br>RISK</div></th>
+      </tr>
+    </thead>
+    <tbody>
+
+      <tr class="section-label"><td colspan="9"><span>ASIA — KEY COOKING GAS MARKETS</span></td></tr>
+
+      <tr onclick="showDetail(event,'india-lpg')">
+        <th class="row-header">
+          <div class="row-header-inner">
+            <span class="row-flag">🇮🇳</span>
+            <div><div class="row-name">India</div><div class="row-sub">31 MT/yr — World #2 consumer</div></div>
+          </div>
+        </th>
+        <td class="cell d5 disrupted"><span class="cell-val">35%</span><span class="cell-label">10.9 MT</span></td>
+        <td class="cell d2 disrupted"><span class="cell-val">8%</span><span class="cell-label">2.5 MT</span></td>
+        <td class="cell d2 disrupted"><span class="cell-val">7%</span><span class="cell-label">2.2 MT</span></td>
+        <td class="cell d2"><span class="cell-val">8%</span><span class="cell-label">2.5 MT</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell d1 disrupted"><span class="cell-val">5%</span><span class="cell-label">—</span></td>
+        <td class="cell d4" style="background:#e8f5ee"><span class="cell-val" style="color:var(--green)">40%</span><span class="cell-label" style="color:var(--green)">12.4 MT</span></td>
+        <td class="risk-col"><span class="risk-pill risk-high">High</span></td>
+      </tr>
+
+      <tr onclick="showDetail(event,'china-lpg')">
+        <th class="row-header">
+          <div class="row-header-inner">
+            <span class="row-flag">🇨🇳</span>
+            <div><div class="row-name">China</div><div class="row-sub">25 MT/yr consumed</div></div>
+          </div>
+        </th>
+        <td class="cell d3 disrupted"><span class="cell-val">18%</span><span class="cell-label">4.5 MT</span></td>
+        <td class="cell d2 disrupted"><span class="cell-val">7%</span><span class="cell-label">1.8 MT</span></td>
+        <td class="cell d1 disrupted"><span class="cell-val">5%</span><span class="cell-label">—</span></td>
+        <td class="cell d3"><span class="cell-val">12%</span><span class="cell-label">3.0 MT</span></td>
+        <td class="cell d1"><span class="cell-val">4%</span><span class="cell-label">—</span></td>
+        <td class="cell d1 disrupted"><span class="cell-val">4%</span><span class="cell-label">—</span></td>
+        <td class="cell d5" style="background:#e8f5ee"><span class="cell-val" style="color:var(--green)">50%</span><span class="cell-label" style="color:var(--green)">12.5 MT</span></td>
+        <td class="risk-col"><span class="risk-pill risk-medium">Medium</span></td>
+      </tr>
+
+      <tr onclick="showDetail(event,'japan-lpg')">
+        <th class="row-header">
+          <div class="row-header-inner">
+            <span class="row-flag">🇯🇵</span>
+            <div><div class="row-name">Japan</div><div class="row-sub">10 MT/yr imported</div></div>
+          </div>
+        </th>
+        <td class="cell d5 disrupted"><span class="cell-val">30%</span><span class="cell-label">3.0 MT</span></td>
+        <td class="cell d2 disrupted"><span class="cell-val">9%</span><span class="cell-label">0.9 MT</span></td>
+        <td class="cell d2 disrupted"><span class="cell-val">9%</span><span class="cell-label">0.9 MT</span></td>
+        <td class="cell d4"><span class="cell-val">20%</span><span class="cell-label">2.0 MT</span></td>
+        <td class="cell d2"><span class="cell-val">8%</span><span class="cell-label">0.8 MT</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell d2" style="background:#e8f5ee"><span class="cell-val" style="color:var(--green)">15%</span><span class="cell-label" style="color:var(--green)">Domestic</span></td>
+        <td class="risk-col"><span class="risk-pill risk-critical">Critical</span></td>
+      </tr>
+
+      <tr onclick="showDetail(event,'pak-lpg')">
+        <th class="row-header">
+          <div class="row-header-inner">
+            <span class="row-flag">🇵🇰</span>
+            <div><div class="row-name">Pakistan</div><div class="row-sub">2.5 MT/yr imported</div></div>
+          </div>
+        </th>
+        <td class="cell d6 disrupted"><span class="cell-val">45%</span><span class="cell-label">1.1 MT</span></td>
+        <td class="cell d3 disrupted"><span class="cell-val">18%</span><span class="cell-label">0.5 MT</span></td>
+        <td class="cell d2 disrupted"><span class="cell-val">9%</span><span class="cell-label">—</span></td>
+        <td class="cell d1"><span class="cell-val">4%</span><span class="cell-label">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell d2" style="background:#e8f5ee"><span class="cell-val" style="color:var(--green)">10%</span><span class="cell-label" style="color:var(--green)">Domestic</span></td>
+        <td class="risk-col"><span class="risk-pill risk-critical">Critical</span></td>
+      </tr>
+
+      <tr class="section-sep section-label"><td colspan="9"><span>DEVELOPED MARKETS</span></td></tr>
+
+      <tr onclick="showDetail(event,'europe-lpg')">
+        <th class="row-header">
+          <div class="row-header-inner">
+            <span class="row-flag">🇪🇺</span>
+            <div><div class="row-name">Europe</div><div class="row-sub">Mixed — partly domestic</div></div>
+          </div>
+        </th>
+        <td class="cell d2 disrupted"><span class="cell-val">8%</span><span class="cell-label">—</span></td>
+        <td class="cell d1 disrupted"><span class="cell-val">5%</span><span class="cell-label">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell d3"><span class="cell-val">12%</span><span class="cell-label">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell na"><span class="na-dash">—</span></td>
+        <td class="cell d6" style="background:#e8f5ee"><span class="cell-val" style="color:var(--green)">55%</span><span class="cell-label" style="color:var(--green)">Domestic</span></td>
+        <td class="risk-col"><span class="risk-pill risk-low">Low</span></td>
+      </tr>
+
+    </tbody>
+  </table>
+  </div>
+
+  <div class="footnotes">
+    <div class="fn"><span class="fn-num">1</span><span>India's domestic LPG = 40% of needs — produced from crude oil refining (propane + butane fraction). Government ordered all refineries to maximize LPG yield March 9, 2026.</span></div>
+    <div class="fn"><span class="fn-num">2</span><span>Gulf LPG has higher butane content vs US LPG (propane-heavy). Different composition means 332M Indian stoves are optimized for Gulf-spec LPG.</span></div>
+    <div class="fn"><span class="fn-num">3</span><span>India is the world's second-largest LPG consumer. LPG cylinder pricing in India is administered by the Ministry of Petroleum and Natural Gas under the PAHAL direct benefit transfer scheme.</span></div>
+    <div class="fn"><span class="fn-num">4</span><span>Sources: World LPG Association 2024; PPAC India; IEA Energy Statistics 2024.</span></div>
+  </div>
+</div>
+
+</div><!-- /page -->
+
+<!-- TOOLTIP -->
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+function switchTab(name, el) {
+  document.querySelectorAll('.matrix-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  el.classList.add('active');
+}
+
+const details = {
+  'china-oil': { title:'🇨🇳 China — Crude Oil', rows:[['Total imports','11.1M bpd'],['Largest supplier','Russia (19%)'],['Gulf share','~41% via Hormuz'],['Domestic reserve','~108 days'],['Portfolio','Broadest source diversity of major importers']], note:'China sources crude oil from the widest range of origins among major importers, including Russia, Gulf states, West Africa, and Latin America.' },
+  'india-oil': { title:'🇮🇳 India — Crude Oil', rows:[['Total imports','5.0M bpd'],['Largest supplier','Russia (36%)'],['Gulf share','~52% via Hormuz'],['Russian share','Increased from ~0.2% (2021) following 2022 price shifts'],['Oil reserve','74 days']], note:'Russia became India\'s largest single crude oil supplier after 2022, when global price differentials made discounted Russian Urals crude commercially attractive to Indian refiners.' },
+  'japan-oil': { title:'🇯🇵 Japan — Crude Oil', rows:[['Total imports','2.9M bpd'],['Largest supplier','Saudi Arabia (39%)'],['Gulf share','~85% via Hormuz'],['Strategic reserve','~150 days'],['Domestic production','Negligible — ~0.1M bpd']], note:'Japan holds one of the largest strategic petroleum reserves relative to consumption among IEA members, providing approximately 150 days of import coverage.' },
+  'india-lng': { title:'🇮🇳 India — LNG', rows:[['Qatar share','44% of LNG imports'],['Total LNG imports','21 MT/yr'],['Storage capacity','5–7 days operational'],['Domestic gas','Declining — KG basin production fell from peak'],['Regasification','Dahej, Hazira, Kochi, Mundra terminals']], note:'India\'s LNG import infrastructure has expanded significantly since 2004. Qatar has been the primary supplier under long-term contracts. The gap between domestic gas production and demand has widened since 2010, driving LNG import growth.' },
+  'japan-lng': { title:'🇯🇵 Japan — LNG', rows:[['Total imports','75 MT/yr (World #1)'],['Australia share','39%'],['Qatar share','13%'],['Storage capacity','7–10 days operational'],['Terminal infrastructure','~30 LNG receiving terminals nationwide']], note:'Australia is Japan\'s largest LNG supplier, primarily through long-term contracts with the Gorgon, Ichthys, and APLNG projects. Japan accounts for approximately 40% of Australia\'s total LNG exports.' },
+  'india-lpg': { title:'🇮🇳 India — LPG (Cooking Gas)', rows:[['Household users','332M — world\'s largest LPG consumer base'],['Domestic production','~40% of total consumption'],['Gulf LPG share','~55% of imports via Hormuz'],['Cylinder spec','14.2 kg butane-rich blend (IS 4576)'],['Distribution','Indane, HP Gas, Bharat Gas networks']], note:'Indian LPG appliances and pressure regulators are calibrated to a butane-rich blend specification (IS 4576). Gulf LPG export blends (approximately 55% butane) are closely matched to this standard. US LPG (approximately 80% propane) requires different orifice sizing and regulator settings.' },
+  'pak-lng': { title:'🇵🇰 Pakistan — LNG', rows:[['Qatar share','58% of LNG imports'],['Total imports','7 MT/yr'],['Terminal capacity','Port Qasim — 2 FSRU terminals'],['Storage capacity','3–5 days operational'],['Domestic gas','Declining reserves — Sui fields depleting']], note:'Pakistan\'s domestic natural gas reserves have been declining since peak production in the late 2000s. The two floating storage and regasification units (FSRUs) at Port Qasim were specifically contracted for Qatar-specification gas.' },
+  'europe-lng': { title:'🇪🇺 Europe — LNG', rows:[['US LNG share','~46% of LNG imports'],['Qatar share','~14%'],['Norway pipeline','~12%'],['Storage level','~30% capacity (Mar 2026)'],['Seasonal cycle','Injection: Apr–Oct · Withdrawal: Nov–Mar']], note:'Europe restructured its LNG import portfolio after 2022, with US LNG becoming the largest single source. Italy and Poland have higher Qatar-origin contract shares than other EU members. EU gas storage follows a seasonal injection-withdrawal cycle.' },
+  'korea-lng': { title:'🇰🇷 South Korea — LNG', rows:[['Qatar share','~35% of LNG imports'],['Storage capacity','10–14 days operational'],['Total imports','44 MT/yr (World #3)'],['Terminal infrastructure','KOGAS multi-spec terminals'],['Key industries','Semiconductor, petrochemical, steel']], note:'South Korea is the world\'s third-largest LNG importer. KOGAS operates multi-specification receiving terminals capable of handling most LNG sources. The semiconductor manufacturing sector is among the most energy-intensive industries in the country.' },
+};
+
+function showDetail(e, id) {
+  const d = details[id];
+  if (!d) return;
+  const tt = document.getElementById('tooltip');
+  const rows = d.rows.map(r => `<div class="tooltip-row"><span class="tt-label">${r[0]}</span><span class="tt-val">${r[1]}</span></div>`).join('');
+  tt.innerHTML = `<div class="tooltip-hed">${d.title}</div>${rows}<div class="tooltip-note">${d.note}</div>`;
+  let x = e.clientX + 14, y = e.clientY - 20;
+  if (x + 290 > window.innerWidth) x = e.clientX - 300;
+  if (y + 260 > window.innerHeight) y = e.clientY - 240;
+  tt.style.left = x+'px'; tt.style.top = y+'px';
+  tt.classList.add('visible');
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('tr[onclick]')) document.getElementById('tooltip').classList.remove('visible');
+});
+</script>
+</body>
+</html>

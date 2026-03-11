@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Gas Composition Problem — Why You Cannot Simply Swap</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=IBM+Plex+Serif:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --white: #ffffff;
+  --off: #f7f8fa;
+  --grid: #e8ebf0;
+  --rule: #d0d5de;
+  --ink: #0d1117;
+  --ink-mid: #3a4455;
+  --ink-light: #6b7690;
+  --ink-faint: #a0a8bc;
+
+  /* Molecule colors */
+  --methane:   #2563eb;
+  --ethane:    #7c3aed;
+  --propane:   #db2777;
+  --butane:    #ea580c;
+  --nitrogen:  #64748b;
+  --co2:       #374151;
+  --h2s:       #854d0e;
+  --pentane:   #b45309;
+  --heavier:   #92400e;
+
+  /* Origin accent colors */
+  --gulf:      #c2410c;
+  --us:        #1d4ed8;
+  --australia: #15803d;
+  --russia:    #6b21a8;
+  --qatar:     #0e7490;
+  --norway:    #0f766e;
+  --algeria:   #92400e;
+
+  /* Status */
+  --ok:        #16a34a;
+  --warn:      #d97706;
+  --danger:    #dc2626;
+  --incomp:    #9f1239;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--white);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', sans-serif;
+  line-height: 1.5;
+}
+
+/* ── BACKGROUND GRID ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+}
+
+/* ── HEADER ── */
+.page-header {
+  position: relative;
+  z-index: 1;
+  border-bottom: 2px solid var(--ink);
+  padding: 0;
+}
+
+.header-top {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--rule);
+}
+.header-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  padding: 10px 24px;
+  border-right: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  background: var(--off);
+}
+.header-label.accent { background: var(--ink); color: var(--white); }
+.header-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--ink-faint);
+}
+.header-breadcrumb span { color: var(--ink-light); }
+
+.header-body {
+  padding: 40px 48px 36px;
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 48px;
+  align-items: end;
+}
+.header-hed {
+  font-family: 'IBM Plex Serif', serif;
+  font-size: clamp(28px, 4vw, 52px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.5px;
+}
+.header-hed em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--ink-mid);
+}
+.header-hed .red { color: var(--danger); font-style: normal; }
+.header-deck {
+  font-family: 'IBM Plex Serif', serif;
+  font-size: 15px;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--ink-mid);
+  margin-top: 12px;
+  line-height: 1.7;
+  max-width: 580px;
+}
+.header-aside {
+  border-left: 2px solid var(--ink);
+  padding-left: 24px;
+}
+.aside-mono {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--ink-mid);
+  line-height: 1.9;
+}
+.aside-mono strong { color: var(--ink); font-weight: 600; }
+
+/* ── LAYOUT ── */
+.page-body {
+  position: relative;
+  z-index: 1;
+  padding: 0 48px 80px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* ── SECTION HEADERS ── */
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 48px 0 0;
+  border-top: 1px solid var(--rule);
+}
+.section-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  background: var(--ink);
+  color: var(--white);
+  padding: 6px 14px;
+  letter-spacing: 1px;
+}
+.section-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  padding: 6px 20px;
+  border-top: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+  flex: 1;
+  background: var(--off);
+  margin-top: -1px;
+}
+
+/* ── MOLECULE LEGEND ── */
+.mol-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 28px;
+  padding: 16px 20px;
+  background: var(--off);
+  border: 1px solid var(--rule);
+}
+.mol-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+}
+.mol-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.mol-formula {
+  color: var(--ink-light);
+  font-size: 10px;
+  margin-left: 2px;
+}
+
+/* ── COMPOSITION CARDS ── */
+.comp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  margin-top: 20px;
+}
+
+.comp-card {
+  background: var(--white);
+  padding: 0;
+}
+
+.comp-card-header {
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid var(--grid);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.comp-origin-flag { font-size: 24px; margin-right: 8px; }
+.comp-origin-name {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.comp-origin-sub {
+  font-size: 11px;
+  color: var(--ink-light);
+  font-family: 'IBM Plex Mono', monospace;
+  margin-top: 2px;
+}
+.comp-type-badge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  padding: 3px 8px;
+  border-radius: 2px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+/* STACKED BAR */
+.comp-bar-wrap {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--grid);
+}
+.bar-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 8px;
+}
+.stacked-bar {
+  display: flex;
+  height: 32px;
+  border-radius: 2px;
+  overflow: hidden;
+  gap: 1px;
+  background: var(--grid);
+}
+.bar-seg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.92);
+  transition: filter 0.2s;
+  cursor: default;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  position: relative;
+}
+.bar-seg:hover { filter: brightness(1.15); z-index:2; }
+
+/* molecule breakdown rows */
+.mol-rows {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--grid);
+}
+.mol-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.mol-row:last-child { margin-bottom: 0; }
+.mol-row-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.mol-row-name {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  width: 90px;
+  flex-shrink: 0;
+}
+.mol-row-formula {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--ink-faint);
+  width: 40px;
+}
+.mol-row-track {
+  flex: 1;
+  height: 5px;
+  background: var(--grid);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.mol-row-fill {
+  height: 100%;
+  border-radius: 2px;
+}
+.mol-row-pct {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-mid);
+  width: 38px;
+  text-align: right;
+}
+
+/* KEY SPEC STATS */
+.comp-specs {
+  display: flex;
+  border-bottom: 1px solid var(--grid);
+}
+.spec-item {
+  flex: 1;
+  padding: 10px 12px;
+  border-right: 1px solid var(--grid);
+  text-align: center;
+}
+.spec-item:last-child { border-right: none; }
+.spec-val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 14px;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 2px;
+}
+.spec-label {
+  font-size: 9px;
+  color: var(--ink-light);
+  line-height: 1.3;
+}
+
+/* COMPATIBILITY ROW */
+.comp-compat {
+  padding: 12px 20px;
+}
+.compat-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 8px;
+}
+.compat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.compat-chip {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.compat-chip.good  { background: #dcfce7; color: #15803d; }
+.compat-chip.warn  { background: #fef9c3; color: #854d0e; }
+.compat-chip.bad   { background: #fee2e2; color: #991b1b; }
+
+/* ── INCOMPATIBILITY MATRIX ── */
+.incompat-section { margin-top: 32px; }
+
+.matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--rule);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  margin-top: 20px;
+}
+.matrix-table th {
+  background: var(--off);
+  padding: 10px 14px;
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  border: 1px solid var(--rule);
+  text-align: left;
+}
+.matrix-table th.center { text-align: center; }
+.matrix-table td {
+  padding: 9px 14px;
+  border: 1px solid var(--grid);
+  vertical-align: middle;
+}
+.matrix-table tr:hover td { background: var(--off); }
+
+.compat-cell {
+  text-align: center;
+  font-size: 13px;
+}
+.compat-cell.perfect { color: var(--ok); }
+.compat-cell.partial { color: var(--warn); }
+.compat-cell.incompatible { color: var(--danger); font-weight: 700; }
+
+.importer-cell { font-weight: 600; }
+.importer-sub { font-size: 9px; color: var(--ink-light); font-weight: 400; margin-top: 1px; }
+.note-cell { font-size: 10px; color: var(--ink-mid); line-height: 1.5; }
+
+/* ── CONSUMPTION PROFILE SECTION ── */
+.consumption-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  margin-top: 20px;
+}
+
+.consumption-card {
+  background: var(--white);
+  padding: 20px;
+}
+.cons-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--grid);
+}
+.cons-flag { font-size: 28px; }
+.cons-name {
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 600;
+  font-size: 14px;
+}
+.cons-sub {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--ink-light);
+  margin-top: 2px;
+}
+
+/* Donut-style usage breakdown */
+.usage-bars { margin-bottom: 14px; }
+.usage-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+.usage-name {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  width: 110px;
+  flex-shrink: 0;
+  color: var(--ink-mid);
+}
+.usage-track {
+  flex: 1;
+  height: 10px;
+  background: var(--grid);
+  border-radius: 1px;
+  overflow: hidden;
+}
+.usage-fill {
+  height: 100%;
+  border-radius: 1px;
+  position: relative;
+}
+.usage-pct {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  width: 34px;
+  text-align: right;
+}
+
+.cons-pref {
+  padding: 10px 12px;
+  background: var(--off);
+  border: 1px solid var(--grid);
+  border-radius: 2px;
+  font-size: 11px;
+  color: var(--ink-mid);
+  line-height: 1.6;
+}
+.cons-pref strong { color: var(--ink); font-weight: 600; }
+
+.cons-vuln {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+}
+.vuln-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ── EXPLAINER BOX ── */
+.explainer {
+  margin: 28px 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+}
+.explainer-panel {
+  background: var(--white);
+  padding: 24px 28px;
+}
+.explainer-panel.dark {
+  background: var(--ink);
+  color: var(--white);
+}
+.exp-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.explainer-panel.dark .exp-label { color: var(--ink-faint); }
+.explainer-panel:not(.dark) .exp-label { color: var(--ink-light); }
+.exp-hed {
+  font-family: 'IBM Plex Serif', serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+.explainer-panel.dark .exp-hed { color: #f0f4ff; }
+.exp-body {
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--ink-mid);
+}
+.explainer-panel.dark .exp-body { color: #8896b0; }
+.exp-body strong { color: var(--ink); font-weight: 600; }
+.explainer-panel.dark .exp-body strong { color: #c8d8f0; }
+
+/* Wobbe Index visual */
+.wobbe-bars {
+  margin-top: 16px;
+}
+.wobbe-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.wobbe-origin {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  width: 90px;
+  flex-shrink: 0;
+}
+.wobbe-track {
+  flex: 1;
+  height: 14px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+}
+.wobbe-fill {
+  height: 100%;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  padding-left: 6px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.9);
+}
+.wobbe-zone {
+  position: absolute;
+  top: 0; bottom: 0;
+  background: rgba(255,200,0,0.15);
+  border-left: 1px dashed rgba(255,200,0,0.5);
+  border-right: 1px dashed rgba(255,200,0,0.5);
+}
+
+/* ── FOOTER ── */
+.page-footer {
+  position: relative;
+  z-index: 1;
+  border-top: 2px solid var(--ink);
+  padding: 24px 48px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 32px;
+  background: var(--ink);
+  color: var(--ink-light);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  line-height: 1.8;
+}
+.footer-col-head {
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 8px;
+  border-bottom: 1px solid #2a3040;
+  padding-bottom: 6px;
+}
+.footer-col p { color: #5a6880; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(12px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.comp-card, .consumption-card {
+  animation: fadeUp 0.4s ease both;
+}
+.comp-card:nth-child(1) { animation-delay:.03s; }
+.comp-card:nth-child(2) { animation-delay:.07s; }
+.comp-card:nth-child(3) { animation-delay:.11s; }
+.comp-card:nth-child(4) { animation-delay:.15s; }
+.comp-card:nth-child(5) { animation-delay:.19s; }
+.comp-card:nth-child(6) { animation-delay:.23s; }
+.consumption-card:nth-child(1) { animation-delay:.05s; }
+.consumption-card:nth-child(2) { animation-delay:.10s; }
+.consumption-card:nth-child(3) { animation-delay:.15s; }
+.consumption-card:nth-child(4) { animation-delay:.20s; }
+.consumption-card:nth-child(5) { animation-delay:.25s; }
+.consumption-card:nth-child(6) { animation-delay:.30s; }
+
+@media (max-width: 800px) {
+  .header-body { grid-template-columns: 1fr; gap: 24px; }
+  .page-body { padding: 0 20px 60px; }
+  .explainer { grid-template-columns: 1fr; }
+  .page-footer { grid-template-columns: 1fr; }
+  .comp-grid, .consumption-grid { grid-template-columns: 1fr; }
+  .header-label { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<div class="page-header">
+  <div class="header-top">
+    <div class="header-label accent">Gas Chemistry</div>
+    <div class="header-label">Series III — Energy Intelligence</div>
+    <div class="header-breadcrumb">
+      Origins &amp; Production &nbsp;/&nbsp; <span>Dependency Matrix</span> &nbsp;/&nbsp; <span>Gas Composition &amp; Consumption</span>
+    </div>
+  </div>
+  <div class="header-body">
+    <div>
+      <h1 class="header-hed">
+        Why you cannot<br>
+        <em>simply swap</em><br>
+        one gas for <span class="red">another</span>
+      </h1>
+      <p class="header-deck">Gas is not a single substance. Where it comes from — Gulf oilfields, Siberian permafrost, Texan shale, Australian reefs — determines its molecular fingerprint. That fingerprint is engineered into the burners, turbines and industrial plants of every importing nation. When supply sources change, the replacement must match the chemistry. The science of why this matters is the subject of this page.</p>
+    </div>
+    <div class="header-aside">
+      <div class="aside-mono">
+        <strong>METHANE</strong> CH₄ &nbsp;&nbsp; burns clean, low energy<br>
+        <strong>ETHANE</strong> &nbsp;C₂H₆ &nbsp; petrochemical feedstock<br>
+        <strong>PROPANE</strong> C₃H₈ &nbsp; 46.4 MJ/kg · US dominant<br>
+        <strong>BUTANE</strong> &nbsp;C₄H₁₀ &nbsp;49.5 MJ/kg · Gulf dominant<br>
+        <strong>H₂S</strong> &nbsp;&nbsp;&nbsp;&nbsp;varies &nbsp; corrosive · must be removed<br>
+        <strong>CO₂</strong> &nbsp;&nbsp;&nbsp;&nbsp;varies &nbsp; dilutes heating value<br>
+        ─────────────────────────────<br>
+        <strong>WOBBE INDEX</strong> = interchangeability test<br>
+        Appliances calibrated to a<br>
+        specific Wobbe range.<br>
+        Outside range → misfire, soot,<br>
+        or dangerous pressure buildup.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PAGE BODY ── -->
+<div class="page-body">
+
+  <!-- MOLECULE LEGEND -->
+  <div class="section-head" style="margin-top:32px">
+    <div class="section-num">01</div>
+    <div class="section-title">Molecular Composition by Source — LNG &amp; LPG</div>
+  </div>
+
+  <div class="mol-legend">
+    <div class="mol-chip"><div class="mol-dot" style="background:var(--methane)"></div>Methane<span class="mol-formula">CH₄</span></div>
+    <div class="mol-chip"><div class="mol-dot" style="background:var(--ethane)"></div>Ethane<span class="mol-formula">C₂H₆</span></div>
+    <div class="mol-chip"><div class="mol-dot" style="background:var(--propane)"></div>Propane<span class="mol-formula">C₃H₈</span></div>
+    <div class="mol-chip"><div class="mol-dot" style="background:var(--butane)"></div>Butane<span class="mol-formula">C₄H₁₀</span></div>
+    <div class="mol-chip"><div class="mol-dot" style="background:var(--nitrogen)"></div>Nitrogen<span class="mol-formula">N₂</span></div>
+    <div class="mol-chip"><div class="mol-dot" style="background:var(--co2)"></div>CO₂<span class="mol-formula">CO₂</span></div>
+    <div class="mol-chip"><div class="mol-dot" style="background:var(--h2s)"></div>H₂S / Sulfur<span class="mol-formula">H₂S</span></div>
+    <div class="mol-chip"><div class="mol-dot" style="background:var(--pentane)"></div>C₅+ Heavies<span class="mol-formula">C₅+</span></div>
+  </div>
+
+  <div class="comp-grid">
+
+    <!-- QATAR LNG -->
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div style="display:flex;align-items:center">
+          <div class="comp-origin-flag">🇶🇦</div>
+          <div>
+            <div class="comp-origin-name" style="color:var(--qatar)">Qatar LNG</div>
+            <div class="comp-origin-sub">North Field · Ras Laffan · World's largest LNG export facility</div>
+          </div>
+        </div>
+        <div class="comp-type-badge" style="background:#cffafe;color:var(--qatar)">Rich Gas</div>
+      </div>
+      <div class="comp-bar-wrap">
+        <div class="bar-label">Molecular composition (mol %)</div>
+        <div class="stacked-bar">
+          <div class="bar-seg" style="background:var(--methane);width:88%">88%</div>
+          <div class="bar-seg" style="background:var(--ethane);width:5%">5%</div>
+          <div class="bar-seg" style="background:var(--propane);width:3%">3%</div>
+          <div class="bar-seg" style="background:var(--butane);width:2%">2%</div>
+          <div class="bar-seg" style="background:var(--nitrogen);width:2%">N₂</div>
+        </div>
+      </div>
+      <div class="mol-rows">
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--methane)"></div><div class="mol-row-name">Methane</div><div class="mol-row-formula">CH₄</div><div class="mol-row-track"><div class="mol-row-fill" style="width:88%;background:var(--methane)"></div></div><div class="mol-row-pct">88%</div></div>
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--ethane)"></div><div class="mol-row-name">Ethane</div><div class="mol-row-formula">C₂H₆</div><div class="mol-row-track"><div class="mol-row-fill" style="width:28%;background:var(--ethane)"></div></div><div class="mol-row-pct">5%</div></div>
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--propane)"></div><div class="mol-row-name">Propane</div><div class="mol-row-formula">C₃H₈</div><div class="mol-row-track"><div class="mol-row-fill" style="width:16%;background:var(--propane)"></div></div><div class="mol-row-pct">3%</div></div>
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--butane)"></div><div class="mol-row-name">Butane</div><div class="mol-row-formula">C₄H₁₀</div><div class="mol-row-track"><div class="mol-row-fill" style="width:11%;background:var(--butane)"></div></div><div class="mol-row-pct">2%</div></div>
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--nitrogen)"></div><div class="mol-row-name">Nitrogen</div><div class="mol-row-formula">N₂</div><div class="mol-row-track"><div class="mol-row-fill" style="width:11%;background:var(--nitrogen)"></div></div><div class="mol-row-pct">1.5%</div></div>
+      </div>
+      <div class="comp-specs">
+        <div class="spec-item"><span class="spec-val" style="color:var(--qatar)">52.6</span><span class="spec-label">Wobbe Index<br>MJ/m³</span></div>
+        <div class="spec-item"><span class="spec-val" style="color:var(--qatar)">Rich</span><span class="spec-label">Gas type<br>(high C₂+)</span></div>
+        <div class="spec-item"><span class="spec-val" style="color:var(--qatar)">High</span><span class="spec-label">Petrochem<br>feedstock value</span></div>
+      </div>
+      <div class="comp-compat">
+        <div class="compat-label">Compatible importing infrastructure</div>
+        <div class="compat-chips">
+          <div class="compat-chip good">🇮🇳 India ✓</div>
+          <div class="compat-chip good">🇯🇵 Japan ✓</div>
+          <div class="compat-chip good">🇰🇷 Korea ✓</div>
+          <div class="compat-chip good">🇪🇺 Europe ✓</div>
+          <div class="compat-chip warn">🇵🇰 Pakistan ~</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUSTRALIA LNG -->
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div style="display:flex;align-items:center">
+          <div class="comp-origin-flag">🇦🇺</div>
+          <div>
+            <div class="comp-origin-name" style="color:var(--australia)">Australia LNG</div>
+            <div class="comp-origin-sub">Gorgon · Wheatstone · Darwin · APLNG</div>
+          </div>
+        </div>
+        <div class="comp-type-badge" style="background:#dcfce7;color:#15803d">Lean Gas</div>
+      </div>
+      <div class="comp-bar-wrap">
+        <div class="bar-label">Molecular composition (mol %)</div>
+        <div class="stacked-bar">
+          <div class="bar-seg" style="background:var(--methane);width:91%">91%</div>
+          <div class="bar-seg" style="background:var(--ethane);width:4%">4%</div>
+          <div class="bar-seg" style="background:var(--propane);width:2%">2%</div>
+          <div class="bar-seg" style="background:var(--nitrogen);width:3%">N₂</div>
+        </div>
+      </div>
+      <div class="mol-rows">
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--methane)"></div><div class="mol-row-name">Methane</div><div class="mol-row-formula">CH₄</div><div class="mol-row-track"><div class="mol-row-fill" style="width:91%;background:var(--methane)"></div></div><div class="mol-row-pct">91%</div></div>
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--ethane)"></div><div class="mol-row-name">Ethane</div><div class="mol-row-formula">C₂H₆</div><div class="mol-row-track"><div class="mol-row-fill" style="width:22%;background:var(--ethane)"></div></div><div class="mol-row-pct">4%</div></div>
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--propane)"></div><div class="mol-row-name">Propane</div><div class="mol-row-formula">C₃H₈</div><div class="mol-row-track"><div class="mol-row-fill" style="width:11%;background:var(--propane)"></div></div><div class="mol-row-pct">2%</div></div>
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--nitrogen)"></div><div class="mol-row-name">Nitrogen</div><div class="mol-row-formula">N₂</div><div class="mol-row-track"><div class="mol-row-fill" style="width:16%;background:var(--nitrogen)"></div></div><div class="mol-row-pct">2.8%</div></div>
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--co2)"></div><div class="mol-row-name">CO₂</div><div class="mol-row-formula">CO₂</div><div class="mol-row-track"><div class="mol-row-fill" style="width:2%;background:var(--co2)"></div></div><div class="mol-row-pct">0.3%</div></div>
+      </div>
+      <div class="comp-specs">
+        <div class="spec-item"><span class="spec-val" style="color:var(--australia)">51.2</span><span class="spec-label">Wobbe Index<br>MJ/m³</span></div>
+        <div class="spec-item"><span class="spec-val" style="color:var(--australia)">Lean</span><span class="spec-label">Gas type<br>(low C₂+)</span></div>
+        <div class="spec-item"><span class="spec-val" style="color:var(--australia)">High</span><span class="spec-label">Methane #<br>for power gen</span></div>
+      </div>
+      <div class="comp-compat">
+        <div class="compat-label">Compatible importing infrastructure</div>
+        <div class="compat-chips">
+          <div class="compat-chip good">🇯🇵 Japan ✓</div>
+          <div class="compat-chip good">🇨🇳 China ✓</div>
+          <div class="compat-chip good">🇰🇷 Korea ✓</div>
+          <div class="compat-chip warn">🇮🇳 India ~ (mixing needed)</div>
+          <div class="compat-chip bad">🇵🇰 Pakistan ✗ (infrastructure gap)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- US LNG -->
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div style="display:flex;align-items:center">
+          <div class="comp-origin-flag">🇺🇸</div>
+          <div>
+            <div class="comp-origin-name" style="color:var(--us)">US LNG (Shale)</div>
+            <div class="comp-origin-sub">Sabine Pass · Corpus Christi · Freeport</div>
+          </div>
+        </div>
+        <div class="comp-type-badge" style="background:#dbeafe;color:#1d4ed8">Very Lean</div>
+      </div>
+      <div class="comp-bar-wrap">
+        <div class="bar-label">Molecular composition (mol %)</div>
+        <div class="stacked-bar">
+          <div class="bar-seg" style="background:var(--methane);width:93%">93%</div>
+          <div class="bar-seg" style="background:var(--ethane);width:4%">4%</div>
+          <div class="bar-seg" style="background:var(--nitrogen);width:3%">N₂</div>
+        </div>
+      </div>
+      <div class="mol-rows">
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--methane)"></div><div class="mol-row-name">Methane</div><div class="mol-row-formula">CH₄</div><div class="mol-row-track"><div class="mol-row-fill" style="width:93%;background:var(--methane)"></div></div><div class="mol-row-pct">93%</div></div>
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--ethane)"></div><div class="mol-row-name">Ethane</div><div class="mol-row-formula">C₂H₆</div><div class="mol-row-track"><div class="mol-row-fill" style="width:22%;background:var(--ethane)"></div></div><div class="mol-row-pct">4%</div></div>
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--propane)"></div><div class="mol-row-name">Propane</div><div class="mol-row-formula">C₃H₈</div><div class="mol-row-track"><div class="mol-row-fill" style="width:5%;background:var(--propane)"></div></div><div class="mol-row-pct">1%</div></div>
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--nitrogen)"></div><div class="mol-row-name">Nitrogen</div><div class="mol-row-formula">N₂</div><div class="mol-row-track"><div class="mol-row-fill" style="width:11%;background:var(--nitrogen)"></div></div><div class="mol-row-pct">2%</div></div>
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--co2)"></div><div class="mol-row-name">CO₂</div><div class="mol-row-formula">CO₂</div><div class="mol-row-track"><div class="mol-row-fill" style="width:1%;background:var(--co2)"></div></div><div class="mol-row-pct">0.1%</div></div>
+      </div>
+      <div class="comp-specs">
+        <div class="spec-item"><span class="spec-val" style="color:var(--us)">49.8</span><span class="spec-label">Wobbe Index<br>MJ/m³</span></div>
+        <div class="spec-item"><span class="spec-val" style="color:var(--us)">Driest</span><span class="spec-label">Leanest global<br>LNG supply</span></div>
+        <div class="spec-item"><span class="spec-val" style="color:var(--us)">Low</span><span class="spec-label">Petrochem<br>feedstock value</span></div>
+      </div>
+      <div class="comp-compat">
+        <div class="compat-label">Compatible importing infrastructure</div>
+        <div class="compat-chips">
+          <div class="compat-chip good">🇪🇺 Europe ✓</div>
+          <div class="compat-chip good">🇯🇵 Japan ✓</div>
+          <div class="compat-chip good">🇰🇷 Korea ✓</div>
+          <div class="compat-chip warn">🇨🇳 China ~ (blend adjustment)</div>
+          <div class="compat-chip bad">🇮🇳 India ✗ (Wobbe too low for many terminals)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RUSSIA GAS -->
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div style="display:flex;align-items:center">
+          <div class="comp-origin-flag">🇷🇺</div>
+          <div>
+            <div class="comp-origin-name" style="color:var(--russia)">Russian Gas</div>
+            <div class="comp-origin-sub">Yamal · West Siberia · Sakhalin LNG</div>
+          </div>
+        </div>
+        <div class="comp-type-badge" style="background:#f3e8ff;color:#6b21a8">Variable</div>
+      </div>
+      <div class="comp-bar-wrap">
+        <div class="bar-label">Molecular composition (mol %) — West Siberia typical</div>
+        <div class="stacked-bar">
+          <div class="bar-seg" style="background:var(--methane);width:98%">98%</div>
+          <div class="bar-seg" style="background:var(--ethane);width:0.5%"></div>
+          <div class="bar-seg" style="background:var(--nitrogen);width:1.5%">N₂</div>
+        </div>
+      </div>
+      <div class="mol-rows">
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--methane)"></div><div class="mol-row-name">Methane</div><div class="mol-row-formula">CH₄</div><div class="mol-row-track"><div class="mol-row-fill" style="width:98%;background:var(--methane)"></div></div><div class="mol-row-pct">98%</div></div>
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--ethane)"></div><div class="mol-row-name">Ethane</div><div class="mol-row-formula">C₂H₆</div><div class="mol-row-track"><div class="mol-row-fill" style="width:3%;background:var(--ethane)"></div></div><div class="mol-row-pct">0.5%</div></div>
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--nitrogen)"></div><div class="mol-row-name">Nitrogen</div><div class="mol-row-formula">N₂</div><div class="mol-row-track"><div class="mol-row-fill" style="width:8%;background:var(--nitrogen)"></div></div><div class="mol-row-pct">1.4%</div></div>
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--co2)"></div><div class="mol-row-name">CO₂</div><div class="mol-row-formula">CO₂</div><div class="mol-row-track"><div class="mol-row-fill" style="width:1%;background:var(--co2)"></div></div><div class="mol-row-pct">0.1%</div></div>
+      </div>
+      <div class="comp-specs">
+        <div class="spec-item"><span class="spec-val" style="color:var(--russia)">47.5</span><span class="spec-label">Wobbe Index<br>MJ/m³</span></div>
+        <div class="spec-item"><span class="spec-val" style="color:var(--russia)">Driest</span><span class="spec-label">Almost pure<br>methane</span></div>
+        <div class="spec-item"><span class="spec-val" style="color:var(--russia)">⚠</span><span class="spec-label">EU industry<br>recalibrated for this</span></div>
+      </div>
+      <div class="comp-compat">
+        <div class="compat-label">Compatible importing infrastructure</div>
+        <div class="compat-chips">
+          <div class="compat-chip good">🇩🇪 Germany ✓ (built for this)</div>
+          <div class="compat-chip warn">🇪🇺 Other EU ~ (recalibrating)</div>
+          <div class="compat-chip bad">🇯🇵 Japan ✗ (Wobbe mismatch)</div>
+          <div class="compat-chip bad">🇮🇳 India ✗ (different infrastructure)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GULF LPG -->
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div style="display:flex;align-items:center">
+          <div class="comp-origin-flag">🇸🇦</div>
+          <div>
+            <div class="comp-origin-name" style="color:var(--gulf)">Gulf LPG</div>
+            <div class="comp-origin-sub">Saudi · UAE · Kuwait — refinery &amp; field production</div>
+          </div>
+        </div>
+        <div class="comp-type-badge" style="background:#ffedd5;color:#c2410c">Butane-Rich</div>
+      </div>
+      <div class="comp-bar-wrap">
+        <div class="bar-label">Molecular composition (mol %) — typical export blend</div>
+        <div class="stacked-bar">
+          <div class="bar-seg" style="background:var(--propane);width:40%">40% Propane</div>
+          <div class="bar-seg" style="background:var(--butane);width:55%">55% Butane</div>
+          <div class="bar-seg" style="background:var(--pentane);width:5%">C₅</div>
+        </div>
+      </div>
+      <div class="mol-rows">
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--propane)"></div><div class="mol-row-name">Propane</div><div class="mol-row-formula">C₃H₈</div><div class="mol-row-track"><div class="mol-row-fill" style="width:40%;background:var(--propane)"></div></div><div class="mol-row-pct">40%</div></div>
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--butane)"></div><div class="mol-row-name">Butane</div><div class="mol-row-formula">C₄H₁₀</div><div class="mol-row-track"><div class="mol-row-fill" style="width:55%;background:var(--butane)"></div></div><div class="mol-row-pct">55%</div></div>
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--pentane)"></div><div class="mol-row-name">C₅+ Heavies</div><div class="mol-row-formula">C₅+</div><div class="mol-row-track"><div class="mol-row-fill" style="width:5%;background:var(--pentane)"></div></div><div class="mol-row-pct">5%</div></div>
+      </div>
+      <div class="comp-specs">
+        <div class="spec-item"><span class="spec-val" style="color:var(--gulf)">49.5</span><span class="spec-label">Butane heat<br>MJ/kg</span></div>
+        <div class="spec-item"><span class="spec-val" style="color:var(--gulf)">Warm</span><span class="spec-label">Climate — butane<br>liquefies easily</span></div>
+        <div class="spec-item"><span class="spec-val" style="color:var(--gulf)">3.5B</span><span class="spec-label">stoves calibrated<br>to this spec</span></div>
+      </div>
+      <div class="comp-compat">
+        <div class="compat-label">Compatible cooking infrastructure</div>
+        <div class="compat-chips">
+          <div class="compat-chip good">🇮🇳 India ✓ (332M stoves)</div>
+          <div class="compat-chip good">🇵🇰 Pakistan ✓</div>
+          <div class="compat-chip good">🇧🇩 Bangladesh ✓</div>
+          <div class="compat-chip warn">🇯🇵 Japan ~ (summer only)</div>
+          <div class="compat-chip bad">🇺🇸 USA ✗ (propane-spec appliances)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- US LPG -->
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div style="display:flex;align-items:center">
+          <div class="comp-origin-flag">🇺🇸</div>
+          <div>
+            <div class="comp-origin-name" style="color:var(--us)">US LPG (Shale)</div>
+            <div class="comp-origin-sub">Mont Belvieu · Conway — shale gas processing</div>
+          </div>
+        </div>
+        <div class="comp-type-badge" style="background:#dbeafe;color:#1d4ed8">Propane-Heavy</div>
+      </div>
+      <div class="comp-bar-wrap">
+        <div class="bar-label">Molecular composition (mol %) — typical US export</div>
+        <div class="stacked-bar">
+          <div class="bar-seg" style="background:var(--propane);width:80%">80% Propane</div>
+          <div class="bar-seg" style="background:var(--butane);width:15%">15% Butane</div>
+          <div class="bar-seg" style="background:var(--ethane);width:5%">C₂</div>
+        </div>
+      </div>
+      <div class="mol-rows">
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--propane)"></div><div class="mol-row-name">Propane</div><div class="mol-row-formula">C₃H₈</div><div class="mol-row-track"><div class="mol-row-fill" style="width:80%;background:var(--propane)"></div></div><div class="mol-row-pct">80%</div></div>
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--butane)"></div><div class="mol-row-name">Butane</div><div class="mol-row-formula">C₄H₁₀</div><div class="mol-row-track"><div class="mol-row-fill" style="width:15%;background:var(--butane)"></div></div><div class="mol-row-pct">15%</div></div>
+        <div class="mol-row"><div class="mol-row-dot" style="background:var(--ethane)"></div><div class="mol-row-name">Ethane</div><div class="mol-row-formula">C₂H₆</div><div class="mol-row-track"><div class="mol-row-fill" style="width:5%;background:var(--ethane)"></div></div><div class="mol-row-pct">5%</div></div>
+      </div>
+      <div class="comp-specs">
+        <div class="spec-item"><span class="spec-val" style="color:var(--us)">46.4</span><span class="spec-label">Propane heat<br>MJ/kg</span></div>
+        <div class="spec-item"><span class="spec-val" style="color:var(--us)">Cold</span><span class="spec-label">Climate — propane<br>works below 0°C</span></div>
+        <div class="spec-item"><span class="spec-val" style="color:var(--us)">↑</span><span class="spec-label">Cannot simply<br>replace Gulf LPG</span></div>
+      </div>
+      <div class="comp-compat">
+        <div class="compat-label">Compatible cooking infrastructure</div>
+        <div class="compat-chips">
+          <div class="compat-chip good">🇺🇸 USA ✓ (built for this)</div>
+          <div class="compat-chip good">🇯🇵 Japan ✓ (accepts both)</div>
+          <div class="compat-chip warn">🇰🇷 Korea ~ (blending required)</div>
+          <div class="compat-chip bad">🇮🇳 India ✗ (burner orifice mismatch)</div>
+          <div class="compat-chip bad">🇵🇰 Pakistan ✗ (regulator incompatible)</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /comp-grid -->
+
+  <!-- WOBBE INDEX EXPLAINER -->
+  <div class="explainer">
+    <div class="explainer-panel">
+      <div class="exp-label">The Critical Concept</div>
+      <h2 class="exp-hed">What is the Wobbe Index — and why does it make swapping impossible?</h2>
+      <div class="exp-body">
+        The Wobbe Index (WI) is the single number that determines whether a gas will burn safely in any given appliance. It captures both the <strong>heat content</strong> of the gas and its <strong>density</strong> — the two factors that control how much energy flows through a burner orifice at any given pressure.<br><br>
+        Every gas appliance — from a kitchen hob in Mumbai to a 500MW power turbine in Yokohama — is manufactured to accept gas within a <strong>specific Wobbe range</strong>. If the incoming gas falls outside that range, the flame either lifts off (too lean), produces soot and carbon monoxide (too rich), or creates dangerous back-pressure.<br><br>
+        <strong>This is why Germany could not simply replace Russian pipeline gas with LNG in 2022.</strong> Russian gas has a Wobbe index of ~47.5 MJ/m³. German industrial boilers and cookers were calibrated for exactly this. US LNG arrives at ~49.8 — apparently close, but outside tolerance for precision burners. Factories had to retrofit. Some took 18 months.
+      </div>
+    </div>
+    <div class="explainer-panel dark">
+      <div class="exp-label">Wobbe Index Comparison</div>
+      <h2 class="exp-hed" style="color:#e0eaff">The numbers that determine compatibility</h2>
+      <div class="wobbe-bars">
+        <div class="wobbe-row">
+          <div class="wobbe-origin" style="color:#8896b0">Russia pipeline</div>
+          <div class="wobbe-track">
+            <div class="wobbe-zone" style="left:38%;width:16%"></div>
+            <div class="wobbe-fill" style="width:48%;background:var(--russia)">47.5</div>
+          </div>
+        </div>
+        <div class="wobbe-row">
+          <div class="wobbe-origin" style="color:#8896b0">US LNG</div>
+          <div class="wobbe-track">
+            <div class="wobbe-zone" style="left:38%;width:16%"></div>
+            <div class="wobbe-fill" style="width:51%;background:var(--us)">49.8</div>
+          </div>
+        </div>
+        <div class="wobbe-row">
+          <div class="wobbe-origin" style="color:#8896b0">Australia LNG</div>
+          <div class="wobbe-track">
+            <div class="wobbe-zone" style="left:38%;width:16%"></div>
+            <div class="wobbe-fill" style="width:53%;background:var(--australia)">51.2</div>
+          </div>
+        </div>
+        <div class="wobbe-row">
+          <div class="wobbe-origin" style="color:#8896b0">Qatar LNG</div>
+          <div class="wobbe-track">
+            <div class="wobbe-zone" style="left:38%;width:16%"></div>
+            <div class="wobbe-fill" style="width:55%;background:var(--qatar)">52.6</div>
+          </div>
+        </div>
+        <div class="wobbe-row">
+          <div class="wobbe-origin" style="color:#8896b0">Norway</div>
+          <div class="wobbe-track">
+            <div class="wobbe-zone" style="left:38%;width:16%"></div>
+            <div class="wobbe-fill" style="width:57%;background:var(--norway)">54.1</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:#5a6880;line-height:1.7">
+        Yellow band = typical appliance tolerance range.<br>
+        5+ MJ/m³ difference = equipment recalibration required.<br>
+        Qatar → Russia gap = 5.1 MJ/m³ — <span style="color:#ef4444">not interchangeable</span>.<br>
+        US LNG → Russian gap = 2.3 MJ/m³ — <span style="color:#f59e0b">partial retrofit needed</span>.
+      </div>
+    </div>
+  </div>
+
+  <!-- INCOMPATIBILITY TABLE -->
+  <div class="section-head">
+    <div class="section-num">02</div>
+    <div class="section-title">Substitution Compatibility Matrix — Can Importer X use Exporter Y's gas?</div>
+  </div>
+
+  <table class="matrix-table" style="margin-top:20px">
+    <thead>
+      <tr>
+        <th>Importer</th>
+        <th class="center">🇶🇦 Qatar</th>
+        <th class="center">🇺🇸 US LNG</th>
+        <th class="center">🇦🇺 Australia</th>
+        <th class="center">🇷🇺 Russia</th>
+        <th class="center">🇸🇦 Gulf LPG</th>
+        <th class="center">🇺🇸 US LPG</th>
+        <th>Critical note</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="importer-cell">🇮🇳 India<div class="importer-sub">332M LPG stoves · LNG for fertilizer</div></td>
+        <td class="compat-cell perfect">✓</td>
+        <td class="compat-cell incompatible">✗</td>
+        <td class="compat-cell partial">~</td>
+        <td class="compat-cell incompatible">✗</td>
+        <td class="compat-cell perfect">✓</td>
+        <td class="compat-cell incompatible">✗</td>
+        <td class="note-cell">Indian LPG stove burners and pressure regulators are calibrated to a butane-rich blend (~55% butane). US LPG (~80% propane) operates at different vapour pressure. Direct substitution would require replacement of burner orifices and pressure regulators across the installed base.</td>
+      </tr>
+      <tr>
+        <td class="importer-cell">🇯🇵 Japan<div class="importer-sub">75 MT/yr LNG · power + industrial</div></td>
+        <td class="compat-cell perfect">✓</td>
+        <td class="compat-cell perfect">✓</td>
+        <td class="compat-cell perfect">✓</td>
+        <td class="compat-cell partial">~</td>
+        <td class="compat-cell partial">~</td>
+        <td class="compat-cell perfect">✓</td>
+        <td class="note-cell">Japan has the most flexible import infrastructure globally. JERA and TEPCO terminals are multi-spec capable and can receive and blend most LNG sources. Primary constraint in any supply reduction is volume availability, not chemical specification.</td>
+      </tr>
+      <tr>
+        <td class="importer-cell">🇩🇪 Germany<div class="importer-sub">Industrial backbone · precision boilers</div></td>
+        <td class="compat-cell partial">~</td>
+        <td class="compat-cell partial">~</td>
+        <td class="compat-cell partial">~</td>
+        <td class="compat-cell perfect">✓</td>
+        <td class="compat-cell incompatible">✗</td>
+        <td class="compat-cell incompatible">✗</td>
+        <td class="note-cell">German industrial infrastructure was engineered over decades to Russian pipeline gas Wobbe index (~47.5 MJ/m³). Transitioning to higher-Wobbe LNG sources requires burner recalibration and process revalidation. Precision chemical and glass manufacturing processes are most sensitive to composition changes.</td>
+      </tr>
+      <tr>
+        <td class="importer-cell">🇰🇷 South Korea<div class="importer-sub">Samsung / SK Hynix power · POSCO steel</div></td>
+        <td class="compat-cell perfect">✓</td>
+        <td class="compat-cell perfect">✓</td>
+        <td class="compat-cell perfect">✓</td>
+        <td class="compat-cell partial">~</td>
+        <td class="compat-cell partial">~</td>
+        <td class="compat-cell perfect">✓</td>
+        <td class="note-cell">South Korea operates modern multi-spec LNG terminals. KOGAS facilities can receive most major LNG sources. Qatar accounts for approximately 35% of South Korea's LNG imports by volume — a significant share of total supply.</td>
+      </tr>
+      <tr>
+        <td class="importer-cell">🇵🇰 Pakistan<div class="importer-sub">Oldest infrastructure · piped first</div></td>
+        <td class="compat-cell perfect">✓</td>
+        <td class="compat-cell incompatible">✗</td>
+        <td class="compat-cell incompatible">✗</td>
+        <td class="compat-cell incompatible">✗</td>
+        <td class="compat-cell perfect">✓</td>
+        <td class="compat-cell incompatible">✗</td>
+        <td class="note-cell">Pakistan's LNG receiving terminals at Port Qasim were designed to Qatar-specification gas. The terminals lack blending infrastructure to adjust leaner-spec sources (US, Australian LNG) to the required Wobbe index. Modification would require significant terminal engineering works.</td>
+      </tr>
+      <tr>
+        <td class="importer-cell">🇨🇳 China<div class="importer-sub">Mixed portfolio · growing fast</div></td>
+        <td class="compat-cell perfect">✓</td>
+        <td class="compat-cell partial">~</td>
+        <td class="compat-cell perfect">✓</td>
+        <td class="compat-cell perfect">✓</td>
+        <td class="compat-cell partial">~</td>
+        <td class="compat-cell partial">~</td>
+        <td class="note-cell">China has the most diversified import portfolio among major LNG buyers. CNOOC and Sinopec terminals are predominantly multi-spec capable. Approximately 50% of domestic LPG consumption is met by domestic refinery production, reducing import dependency for that fuel type.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div style="margin-top:10px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-faint);display:flex;gap:20px;flex-wrap:wrap">
+    <span style="color:var(--ok)">✓ Direct substitution possible</span>
+    <span style="color:var(--warn)">~ Possible with blending / minor adjustment</span>
+    <span style="color:var(--danger)">✗ Incompatible — hardware recalibration or replacement required</span>
+  </div>
+
+  <!-- WHAT EACH IMPORTER BURNS MOST -->
+  <div class="section-head">
+    <div class="section-num">03</div>
+    <div class="section-title">What Each Importer Actually Burns — Consumption Profile by End Use</div>
+  </div>
+
+  <div class="consumption-grid" style="margin-top:20px">
+
+    <div class="consumption-card">
+      <div class="cons-header">
+        <div class="cons-flag">🇮🇳</div>
+        <div>
+          <div class="cons-name">India</div>
+          <div class="cons-sub">1.4B people · 332M LPG households · LPG pricing administered by government</div>
+        </div>
+      </div>
+      <div class="usage-bars">
+        <div class="usage-row"><div class="usage-name">LPG cooking</div><div class="usage-track"><div class="usage-fill" style="width:52%;background:var(--butane)"></div></div><div class="usage-pct">52%</div></div>
+        <div class="usage-row"><div class="usage-name">LNG fertilizer</div><div class="usage-track"><div class="usage-fill" style="width:18%;background:var(--gas-mid)"></div></div><div class="usage-pct">18%</div></div>
+        <div class="usage-row"><div class="usage-name">PNG piped cities</div><div class="usage-track"><div class="usage-fill" style="width:12%;background:var(--gas-light)"></div></div><div class="usage-pct">12%</div></div>
+        <div class="usage-row"><div class="usage-name">LNG power gen</div><div class="usage-track"><div class="usage-fill" style="width:11%;background:var(--methane)"></div></div><div class="usage-pct">11%</div></div>
+        <div class="usage-row"><div class="usage-name">LNG industrial</div><div class="usage-track"><div class="usage-fill" style="width:7%;background:var(--nitrogen)"></div></div><div class="usage-pct">7%</div></div>
+      </div>
+      <div class="cons-pref"><strong>Preferred spec:</strong> Gulf LPG (butane-rich, ~55% butane). Stoves, pressure regulators and cylinders are calibrated to this composition. India's fertilizer sector relies on LNG as feedstock — the country operates 33 urea plants with a combined capacity of 25 MT/yr.</div>
+      <div class="cons-vuln"><div class="vuln-dot" style="background:#2563eb"></div><span style="font-weight:600">Infrastructure note —</span>&nbsp;LPG cylinder pricing is set by the Government of India's Ministry of Petroleum and Natural Gas.</div>
+    </div>
+
+    <div class="consumption-card">
+      <div class="cons-header">
+        <div class="cons-flag">🇯🇵</div>
+        <div>
+          <div class="cons-name">Japan</div>
+          <div class="cons-sub">125M people · 95% energy imported · no domestic reserves</div>
+        </div>
+      </div>
+      <div class="usage-bars">
+        <div class="usage-row"><div class="usage-name">LNG electricity</div><div class="usage-track"><div class="usage-fill" style="width:58%;background:var(--gas-light)"></div></div><div class="usage-pct">58%</div></div>
+        <div class="usage-row"><div class="usage-name">LNG industrial</div><div class="usage-track"><div class="usage-fill" style="width:22%;background:var(--methane)"></div></div><div class="usage-pct">22%</div></div>
+        <div class="usage-row"><div class="usage-name">LPG residential</div><div class="usage-track"><div class="usage-fill" style="width:12%;background:var(--propane)"></div></div><div class="usage-pct">12%</div></div>
+        <div class="usage-row"><div class="usage-name">City gas (PNG)</div><div class="usage-track"><div class="usage-fill" style="width:8%;background:var(--gas-mid)"></div></div><div class="usage-pct">8%</div></div>
+      </div>
+      <div class="cons-pref"><strong>Preferred spec:</strong> Multi-spec — JERA and other utilities built flexible receiving terminals after 2011. Primary constraint in a supply disruption is volume availability, not chemical compatibility. Approximately 7–10 days of LNG is held in tank storage at any time.</div>
+      <div class="cons-vuln"><div class="vuln-dot" style="background:#2563eb"></div><span style="font-weight:600">Infrastructure note —</span>&nbsp;Japan's semiconductor fabrication plants (including TSMC Kumamoto, Kioxia) require continuous, uninterrupted power supply.</div>
+    </div>
+
+    <div class="consumption-card">
+      <div class="cons-header">
+        <div class="cons-flag">🇩🇪</div>
+        <div>
+          <div class="cons-name">Germany</div>
+          <div class="cons-sub">83M people · major industrial gas consumer · precision chemical manufacturing</div>
+        </div>
+      </div>
+      <div class="usage-bars">
+        <div class="usage-row"><div class="usage-name">Industrial heat</div><div class="usage-track"><div class="usage-fill" style="width:37%;background:var(--russia)"></div></div><div class="usage-pct">37%</div></div>
+        <div class="usage-row"><div class="usage-name">Home heating</div><div class="usage-track"><div class="usage-fill" style="width:30%;background:var(--gas-mid)"></div></div><div class="usage-pct">30%</div></div>
+        <div class="usage-row"><div class="usage-name">Power generation</div><div class="usage-track"><div class="usage-fill" style="width:22%;background:var(--methane)"></div></div><div class="usage-pct">22%</div></div>
+        <div class="usage-row"><div class="usage-name">Petrochemicals</div><div class="usage-track"><div class="usage-fill" style="width:11%;background:var(--ethane)"></div></div><div class="usage-pct">11%</div></div>
+      </div>
+      <div class="cons-pref"><strong>Preferred spec:</strong> Historically calibrated to Russian pipeline gas (Wobbe index ~47.5 MJ/m³). Industrial boilers, burners and chemical process equipment were engineered to this specification over several decades. Recalibration to higher-Wobbe LNG sources requires burner orifice adjustment and process revalidation — a multi-year industrial process.</div>
+      <div class="cons-vuln"><div class="vuln-dot" style="background:#2563eb"></div><span style="font-weight:600">Engineering note —</span>&nbsp;BASF's Ludwigshafen complex, the world's largest integrated chemical site, operates processes sensitive to gas composition changes.</div>
+    </div>
+
+    <div class="consumption-card">
+      <div class="cons-header">
+        <div class="cons-flag">🇨🇳</div>
+        <div>
+          <div class="cons-name">China</div>
+          <div class="cons-sub">1.4B people · world's largest energy consumer · rapidly diversifying</div>
+        </div>
+      </div>
+      <div class="usage-bars">
+        <div class="usage-row"><div class="usage-name">Coal (still dominant)</div><div class="usage-track"><div class="usage-fill" style="width:55%;background:var(--coal-light)"></div></div><div class="usage-pct">55%</div></div>
+        <div class="usage-row"><div class="usage-name">LNG power/industry</div><div class="usage-track"><div class="usage-fill" style="width:20%;background:var(--gas-light)"></div></div><div class="usage-pct">20%</div></div>
+        <div class="usage-row"><div class="usage-name">LPG domestic</div><div class="usage-track"><div class="usage-fill" style="width:12%;background:var(--propane)"></div></div><div class="usage-pct">12%</div></div>
+        <div class="usage-row"><div class="usage-name">PNG city gas</div><div class="usage-track"><div class="usage-fill" style="width:13%;background:var(--gas-mid)"></div></div><div class="usage-pct">13%</div></div>
+      </div>
+      <div class="cons-pref"><strong>Preferred spec:</strong> Multi-source — approximately 50% of LPG is produced domestically. LNG receiving terminals are predominantly multi-spec capable. Coal remains the dominant primary energy source, providing flexibility in the power sector during gas supply adjustments.</div>
+      <div class="cons-vuln"><div class="vuln-dot" style="background:#2563eb"></div><span style="font-weight:600">Infrastructure note —</span>&nbsp;Middle East accounts for approximately 26.6% of China's LNG imports. Domestic coal capacity provides a degree of short-term power sector flexibility.</div>
+    </div>
+
+    <div class="consumption-card">
+      <div class="cons-header">
+        <div class="cons-flag">🇵🇰</div>
+        <div>
+          <div class="cons-name">Pakistan</div>
+          <div class="cons-sub">230M people · single-spec LNG infrastructure · limited domestic gas reserves</div>
+        </div>
+      </div>
+      <div class="usage-bars">
+        <div class="usage-row"><div class="usage-name">PNG cooking/heat</div><div class="usage-track"><div class="usage-fill" style="width:45%;background:var(--gas-mid)"></div></div><div class="usage-pct">45%</div></div>
+        <div class="usage-row"><div class="usage-name">LNG power</div><div class="usage-track"><div class="usage-fill" style="width:28%;background:var(--methane)"></div></div><div class="usage-pct">28%</div></div>
+        <div class="usage-row"><div class="usage-name">LPG rural cooking</div><div class="usage-track"><div class="usage-fill" style="width:18%;background:var(--butane)"></div></div><div class="usage-pct">18%</div></div>
+        <div class="usage-row"><div class="usage-name">Industrial</div><div class="usage-track"><div class="usage-fill" style="width:9%;background:var(--nitrogen)"></div></div><div class="usage-pct">9%</div></div>
+      </div>
+      <div class="cons-pref"><strong>Preferred spec:</strong> Qatar-specification LNG and Gulf LPG (butane-rich blend). Pakistan's two LNG receiving terminals — Port Qasim — were designed for Qatar-spec gas. Receiving terminals are not configured for the leaner US or Australian LNG compositions without regasification blending modifications.</div>
+      <div class="cons-vuln"><div class="vuln-dot" style="background:#2563eb"></div><span style="font-weight:600">Infrastructure note —</span>&nbsp;Operational LNG storage capacity at Port Qasim terminals is approximately 3–5 days of national consumption.</div>
+    </div>
+
+    <div class="consumption-card">
+      <div class="cons-header">
+        <div class="cons-flag">🇪🇺</div>
+        <div>
+          <div class="cons-name">Europe (aggregate)</div>
+          <div class="cons-sub">450M people · diversified import portfolio · seasonal storage cycle</div>
+        </div>
+      </div>
+      <div class="usage-bars">
+        <div class="usage-row"><div class="usage-name">Home heating</div><div class="usage-track"><div class="usage-fill" style="width:35%;background:var(--gas-mid)"></div></div><div class="usage-pct">35%</div></div>
+        <div class="usage-row"><div class="usage-name">Power generation</div><div class="usage-track"><div class="usage-fill" style="width:28%;background:var(--methane)"></div></div><div class="usage-pct">28%</div></div>
+        <div class="usage-row"><div class="usage-name">Industrial process</div><div class="usage-track"><div class="usage-fill" style="width:25%;background:var(--russia)"></div></div><div class="usage-pct">25%</div></div>
+        <div class="usage-row"><div class="usage-name">Petrochemicals</div><div class="usage-track"><div class="usage-fill" style="width:12%;background:var(--ethane)"></div></div><div class="usage-pct">12%</div></div>
+      </div>
+      <div class="cons-pref"><strong>Preferred spec:</strong> Now sourced from multiple origins — US LNG (~46%), Norwegian pipeline (~12%), Algerian and Nigerian LNG. Italy and Poland have higher Qatar-origin shares than other EU members. European storage follows a seasonal cycle: injection April–October, withdrawal November–March.</div>
+      <div class="cons-vuln"><div class="vuln-dot" style="background:#2563eb"></div><span style="font-weight:600">Infrastructure note —</span>&nbsp;EU gas storage was at approximately 30% of capacity in March 2026, below the seasonal average for this point in the injection cycle.</div>
+    </div>
+
+  </div>
+
+</div><!-- /page-body -->
+
+<!-- FOOTER -->
+<div class="page-footer">
+  <div class="footer-col">
+    <div class="footer-col-head">Data Sources</div>
+    <p>IGU World LNG Report 2024 · IEA Gas Market Report Q1 2025 · World LPG Association 2024 · Energy Institute Statistical Review 2024 · GIIGNL Annual Report 2025 · PPAC India · Eurogas 2024 · IEEFA European Gas Tracker</p>
+  </div>
+  <div class="footer-col">
+    <div class="footer-col-head">Wobbe Index Sources</div>
+    <p>ISO 13686 Natural Gas Quality · GPA Midstream Standards · European EN 437 Appliance Standard · DVGW G260 German Gas Standard · Bureau of Energy Efficiency India</p>
+  </div>
+  <div class="footer-col">
+    <div class="footer-col-head">Part of the Series</div>
+    <p>I — Energy Origins &amp; Production<br>II — Dependency Matrix<br>III — Gas Composition &amp; Consumption ← you are here<br>IV — Sankey Bottleneck Diagram (coming)<br>V — Crisis Countdown Timeline (coming)</p>
+  </div>
+</div>
+
+</body>
+</html>

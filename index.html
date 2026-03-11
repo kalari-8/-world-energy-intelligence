@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Energy Intelligence — An Open Series</title>
+<meta name="description" content="A free, open-source visual explainer series on global energy: where it comes from, how it moves, who depends on what, and what happens when supply breaks.">
+<meta property="og:title" content="World Energy Intelligence">
+<meta property="og:description" content="Visual explainers on global energy origins, trade, chemistry, distribution and crisis dynamics.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,400&family=Epilogue:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0c0e14;--surface:#13161f;--border:#1e2330;--faint:#191d28;
+  --text:#e4e8f5;--muted:#5a6380;--dim:#2a3045;
+  --gold:#d97706;--blue:#2563eb;--green:#16a34a;--red:#dc2626;--purple:#7c3aed;--teal:#0e7490;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Epilogue',sans-serif;line-height:1.5}
+
+/* HERO */
+.hero{padding:96px 48px 72px;max-width:1100px;margin:0 auto}
+.hero-top{display:grid;grid-template-columns:1fr 340px;gap:60px;align-items:end;margin-bottom:64px}
+.eyebrow{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+.hero-h{font-family:'Fraunces',serif;font-size:clamp(44px,7vw,90px);font-weight:900;line-height:.96;letter-spacing:-2px;margin-bottom:24px}
+.hero-h em{font-style:italic;font-weight:300;color:var(--muted)}
+.hero-p{font-size:15px;color:var(--muted);line-height:1.9;max-width:560px}
+.hero-meta{border-left:2px solid var(--border);padding-left:24px}
+.hm-row{font-size:11px;color:var(--muted);margin-bottom:14px;line-height:1.6}
+.hm-row strong{color:var(--text);display:block;font-size:13px;margin-bottom:2px}
+.hm-tag{display:inline-block;padding:3px 10px;border-radius:12px;font-size:10px;font-weight:700;letter-spacing:.5px;margin:2px 2px 0 0}
+.tag-free{background:rgba(22,163,74,.2);color:#4ade80}
+.tag-open{background:rgba(37,99,235,.2);color:#60a5fa}
+.tag-noads{background:rgba(124,58,237,.2);color:#a78bfa}
+
+/* SERIES GRID */
+.series{padding:0 48px 80px;max-width:1100px;margin:0 auto}
+.s-head{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:32px;display:flex;align-items:center;gap:12px}
+.s-head::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.card{background:var(--surface);padding:28px 26px;text-decoration:none;color:inherit;display:block;transition:background .2s;position:relative}
+.card:hover{background:#161a25}
+.card-num{font-family:'Fraunces',serif;font-size:48px;font-weight:900;line-height:1;margin-bottom:12px;opacity:.15}
+.card-status{position:absolute;top:20px;right:20px;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:3px 8px;border-radius:10px}
+.st-live{background:rgba(22,163,74,.2);color:#4ade80}
+.st-coming{background:rgba(90,99,128,.15);color:var(--muted)}
+.card-icon{font-size:28px;margin-bottom:10px}
+.card-title{font-family:'Fraunces',serif;font-size:20px;font-weight:700;line-height:1.2;margin-bottom:8px}
+.card-desc{font-size:12px;color:var(--muted);line-height:1.75;margin-bottom:16px}
+.card-tags{display:flex;flex-wrap:wrap;gap:5px}
+.ct{font-size:10px;background:var(--faint);padding:3px 8px;border-radius:10px;color:var(--dim);}
+.card:hover .ct{color:var(--muted)}
+.card-link{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;margin-top:14px;letter-spacing:.5px}
+.card.live .card-link{color:var(--ac)}
+.card-link span{font-size:14px}
+
+/* Accent per card */
+.card[data-ac="gold"]  {--ac:var(--gold)}
+.card[data-ac="teal"]  {--ac:var(--teal)}
+.card[data-ac="blue"]  {--ac:var(--blue)}
+.card[data-ac="green"] {--ac:var(--green)}
+.card[data-ac="purple"]{--ac:var(--purple)}
+.card[data-ac="red"]   {--ac:var(--red)}
+.card.live .card-num{color:var(--ac);opacity:.2}
+.card.live .card-title{color:var(--text)}
+
+/* ABOUT STRIP */
+.about{border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--surface);padding:48px}
+.about-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:40px}
+.ab-head{font-family:'Fraunces',serif;font-size:17px;font-weight:700;margin-bottom:8px}
+.ab-body{font-size:12px;color:var(--muted);line-height:1.8}
+.ab-body strong{color:var(--text)}
+
+/* EDITORIAL PRINCIPLES */
+.principles{padding:60px 48px;max-width:1100px;margin:0 auto}
+.pr-h{font-family:'Fraunces',serif;font-size:clamp(22px,3vw,36px);font-weight:900;margin-bottom:8px}
+.pr-sub{font-size:13px;color:var(--muted);margin-bottom:32px;max-width:580px;line-height:1.8}
+.pr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.pri{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:14px 16px}
+.pri-icon{font-size:20px;margin-bottom:6px}
+.pri-name{font-size:12px;font-weight:700;margin-bottom:4px}
+.pri-body{font-size:11px;color:var(--muted);line-height:1.65}
+
+/* GITHUB SECTION */
+.github{background:var(--surface);border-top:1px solid var(--border);padding:48px}
+.gh-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center}
+.gh-h{font-family:'Fraunces',serif;font-size:24px;font-weight:700;margin-bottom:6px}
+.gh-sub{font-size:13px;color:var(--muted);line-height:1.8;max-width:540px}
+.gh-badge{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:20px 28px;text-align:center;min-width:200px}
+.gh-icon{font-size:36px;display:block;margin-bottom:8px}
+.gh-label{font-size:11px;color:var(--muted);font-family:'Epilogue',monospace}
+.gh-url{font-size:13px;font-weight:700;color:var(--blue);margin-top:4px;word-break:break-all}
+
+/* FOOTER */
+.footer{background:#080a10;border-top:1px solid var(--border);padding:28px 48px;display:flex;justify-content:space-between;align-items:center;flex-wrap:gap}
+.footer-left{font-size:11px;color:var(--muted)}
+.footer-right{font-size:11px;color:var(--muted);text-align:right}
+
+/* Animations */
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.hero-top{animation:up .6s ease both}
+.cards .card:nth-child(1){animation:up .5s .05s ease both}
+.cards .card:nth-child(2){animation:up .5s .10s ease both}
+.cards .card:nth-child(3){animation:up .5s .15s ease both}
+.cards .card:nth-child(4){animation:up .5s .20s ease both}
+.cards .card:nth-child(5){animation:up .5s .25s ease both}
+.cards .card:nth-child(6){animation:up .5s .30s ease both}
+
+@media(max-width:900px){
+  .hero-top{grid-template-columns:1fr;gap:32px}
+  .hero{padding:80px 20px 48px}
+  .series{padding:0 20px 60px}
+  .cards{grid-template-columns:1fr}
+  .about-inner{grid-template-columns:1fr;gap:24px}
+  .about{padding:32px 20px}
+  .principles{padding:40px 20px}
+  .github{padding:32px 20px}
+  .gh-inner{grid-template-columns:1fr;gap:24px}
+  .footer{padding:20px;flex-direction:column;gap:12px;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-top">
+    <div>
+      <div class="eyebrow">World Energy Intelligence · Open Series</div>
+      <h1 class="hero-h">Energy:<br><em>how the world<br>runs together</em></h1>
+      <p class="hero-p">A free, open-source series of visual explainers on global energy — where it comes from, how it moves across oceans and pipelines, who depends on what, what it becomes beyond fuel, and what happens when supply chains break. Built for anyone who wants to understand the world's most important infrastructure.</p>
+    </div>
+    <div class="hero-meta">
+      <div class="hm-row"><strong>6 explainers published</strong>More in progress</div>
+      <div class="hm-row"><strong>Data sources</strong>IEA · EIA · IGU · Energy Institute · World LPG Association · GIIGNL</div>
+      <div class="hm-row"><strong>Editorial standard</strong>Factual · Science-first · No political positions</div>
+      <div class="hm-row">
+        <span class="hm-tag tag-free">Free forever</span>
+        <span class="hm-tag tag-open">Open source</span>
+        <span class="hm-tag tag-noads">No ads</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="series">
+  <div class="s-head">The Series</div>
+  <div class="cards">
+
+    <a href="energy-origins.html" class="card live" data-ac="gold">
+      <div class="card-num">01</div>
+      <div class="card-status st-live">Live</div>
+      <div class="card-icon">🌍</div>
+      <div class="card-title">Energy Origins &amp; Production</div>
+      <div class="card-desc">How nature makes oil, gas, coal, uranium and renewables. Geological timescales, formation processes, top producers, and why different fields produce chemically different fuels.</div>
+      <div class="card-tags"><span class="ct">Crude oil</span><span class="ct">Natural gas</span><span class="ct">LNG</span><span class="ct">Coal</span><span class="ct">Nuclear</span><span class="ct">Renewables</span></div>
+      <div class="card-link">Read explainer <span>→</span></div>
+    </a>
+
+    <a href="energy-dependency-matrix.html" class="card live" data-ac="blue">
+      <div class="card-num">02</div>
+      <div class="card-status st-live">Live</div>
+      <div class="card-icon">🔗</div>
+      <div class="card-title">Import Dependency Matrix</div>
+      <div class="card-desc">Who imports what from whom. Heat matrix of crude oil, LNG and LPG dependency by country. Click any row for supply chain detail, storage days and substitution constraints.</div>
+      <div class="card-tags"><span class="ct">India</span><span class="ct">Japan</span><span class="ct">China</span><span class="ct">Europe</span><span class="ct">Pakistan</span><span class="ct">Korea</span></div>
+      <div class="card-link">Read explainer <span>→</span></div>
+    </a>
+
+    <a href="gas-composition.html" class="card live" data-ac="purple">
+      <div class="card-num">03</div>
+      <div class="card-status st-live">Live</div>
+      <div class="card-icon">⚗️</div>
+      <div class="card-title">Gas Chemistry &amp; Composition</div>
+      <div class="card-desc">Why gas from Qatar is not the same as gas from Texas. Molecular composition of 6 LNG and LPG sources, Wobbe Index compatibility, substitution matrices and consumption profiles.</div>
+      <div class="card-tags"><span class="ct">Wobbe Index</span><span class="ct">LNG specs</span><span class="ct">LPG blends</span><span class="ct">Substitution</span></div>
+      <div class="card-link">Read explainer <span>→</span></div>
+    </a>
+
+    <a href="energy-distribution.html" class="card live" data-ac="green">
+      <div class="card-num">04</div>
+      <div class="card-status st-live">Live</div>
+      <div class="card-icon">🚢</div>
+      <div class="card-title">Distribution &amp; Last Mile</div>
+      <div class="card-desc">Follow energy from wellhead to your kitchen, power socket or petrol station — five perspectives: India, Japan, China, Europe, USA. Plus petrochemical dependency: fertilizers, plastics, textiles, pharma, cosmetics.</div>
+      <div class="card-tags"><span class="ct">5 country journeys</span><span class="ct">Petrochemicals</span><span class="ct">Strategic reserves</span><span class="ct">Case studies</span></div>
+      <div class="card-link">Read explainer <span>→</span></div>
+    </a>
+
+    <a href="#" class="card" data-ac="red" onclick="return false" style="cursor:default;opacity:.6">
+      <div class="card-num">05</div>
+      <div class="card-status st-coming">Coming</div>
+      <div class="card-icon">〰️</div>
+      <div class="card-title">Hormuz Sankey: The Chokepoint</div>
+      <div class="card-desc">Every barrel of oil and cubic metre of gas that flows through the Strait of Hormuz — visualised as a Sankey flow diagram. Who is upstream, who is downstream, what breaks when it closes.</div>
+      <div class="card-tags"><span class="ct">Hormuz</span><span class="ct">Malacca</span><span class="ct">Suez</span><span class="ct">Sankey diagram</span></div>
+    </a>
+
+    <a href="#" class="card" data-ac="teal" onclick="return false" style="cursor:default;opacity:.6">
+      <div class="card-num">06</div>
+      <div class="card-status st-coming">Coming</div>
+      <div class="card-icon">⏱️</div>
+      <div class="card-title">Crisis Countdown Timeline</div>
+      <div class="card-desc">How long each country can sustain normal life if supply stops today — by fuel type. Country-by-country countdown bars across oil, LNG and LPG, with the engineering mechanics behind each number.</div>
+      <div class="card-tags"><span class="ct">Storage days</span><span class="ct">Substitution</span><span class="ct">Demand reduction</span></div>
+    </a>
+
+  </div>
+</section>
+
+<div class="about">
+  <div class="about-inner">
+    <div>
+      <div class="ab-head">Why this series exists</div>
+      <div class="ab-body">Global energy is the most important infrastructure most people never think about — until it breaks. This series was built to give any person, regardless of technical background, the ability to understand how energy moves around the world, why certain countries are more vulnerable than others, and what the mechanics of an energy disruption actually look like. <strong>No jargon. No political agenda. Science and engineering first.</strong></div>
+    </div>
+    <div>
+      <div class="ab-head">What this series is not</div>
+      <div class="ab-body">This is not a news site. It does not take political positions on specific conflicts, governments or policies. It describes <strong>engineering and logistics constraints</strong> — the physical and chemical realities of energy infrastructure. What countries or governments choose to do with those constraints is outside the scope of this series. Think of it as the technical background a journalist, student or policymaker would want before forming an opinion.</div>
+    </div>
+    <div>
+      <div class="ab-head">How to use it</div>
+      <div class="ab-body">Each explainer is <strong>self-contained</strong> — you can start anywhere. If you're new, start with <em>Energy Origins (I)</em> for the big picture, then <em>Dependency Matrix (II)</em> to understand who relies on what. <em>Distribution (IV)</em> is the most accessible entry point if you want to understand your own country's energy journey immediately. All files work offline — just save the HTML.</div>
+    </div>
+  </div>
+</div>
+
+<section class="principles">
+  <h2 class="pr-h">Editorial principles</h2>
+  <p class="pr-sub">Every page in this series follows the same rules. They are worth stating plainly.</p>
+  <div class="pr-grid">
+    <div class="pri"><div class="pri-icon">📐</div><div class="pri-name">Describe the mechanism</div><div class="pri-body">We describe how pipes, terminals, tankers and storage systems work. We do not predict or prescribe political consequences.</div></div>
+    <div class="pri"><div class="pri-icon">🔢</div><div class="pri-name">Data with sources</div><div class="pri-body">Every number has a source — IEA, EIA, IGU, Energy Institute, World LPG Association. Sources cited on every page.</div></div>
+    <div class="pri"><div class="pri-icon">⚖️</div><div class="pri-name">No political positions</div><div class="pri-body">We describe supply routes, storage volumes and engineering constraints. We do not describe governments as good or bad actors.</div></div>
+    <div class="pri"><div class="pri-icon">🔓</div><div class="pri-name">Open access forever</div><div class="pri-body">All files are plain HTML — no login, no paywall, no tracking. Download and share freely.</div></div>
+    <div class="pri"><div class="pri-icon">🧪</div><div class="pri-name">Science before opinion</div><div class="pri-body">The Wobbe Index is a fact. Butane vapour pressure is a fact. These are starting points. What countries do with them is a separate conversation.</div></div>
+    <div class="pri"><div class="pri-icon">🌐</div><div class="pri-name">Global perspective</div><div class="pri-body">Each explainer includes at least five country perspectives. No single nation's viewpoint is treated as the default.</div></div>
+  </div>
+</section>
+
+<div class="github">
+  <div class="gh-inner">
+    <div>
+      <h2 class="gh-h">Open source on GitHub</h2>
+      <p class="gh-sub">All files in this series are hosted on GitHub Pages — free, open, and accessible anywhere. Each page is a single self-contained HTML file with no external dependencies beyond Google Fonts. You can download any page, run it offline, share it, translate it, or build on it. If you find an error in a data point, open an issue.</p>
+    </div>
+    <div class="gh-badge">
+      <span class="gh-icon">⚡</span>
+      <div class="gh-label">Hosted on GitHub Pages</div>
+      <div class="gh-url">github.com/[your-username]/<br>world-energy-intelligence</div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <div class="footer-left">World Energy Intelligence · Open Series · Free forever · No ads · No tracking</div>
+  <div class="footer-right">Data: IEA · EIA · IGU · Energy Institute · GIIGNL · World LPG Association</div>
+</div>
+
+</body>
+</html>

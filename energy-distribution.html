@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Energy Reaches You — Five Perspectives</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,400&family=Epilogue:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root {
+  --bg:#0c0e14; --surface:#13161f; --border:#1e2330; --faint:#191d28;
+  --text:#e4e8f5; --muted:#5a6380; --dim:#2a3045;
+  --india:#d97706; --india-d:rgba(217,119,6,0.15);
+  --japan:#dc2626; --japan-d:rgba(220,38,38,0.15);
+  --china:#b91c1c; --china-d:rgba(185,28,28,0.15);
+  --europe:#2563eb; --europe-d:rgba(37,99,235,0.15);
+  --usa:#16a34a;   --usa-d:rgba(22,163,74,0.15);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Epilogue',sans-serif;line-height:1.5}
+
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(12,14,20,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);height:50px;display:flex;align-items:center;padding:0 28px;gap:20px}
+.nav-brand{font-family:'Fraunces',serif;font-size:14px;font-weight:700;white-space:nowrap;color:var(--text)}
+.nav-pills{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.nav-pills::-webkit-scrollbar{display:none}
+.pill{padding:5px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:11px;font-weight:700;font-family:'Epilogue',sans-serif;cursor:pointer;transition:all .2s;white-space:nowrap}
+.pill:hover{color:var(--text);border-color:var(--muted)}
+.pill.on[data-c="india"] {background:var(--india);border-color:var(--india);color:#fff}
+.pill.on[data-c="japan"] {background:var(--japan);border-color:var(--japan);color:#fff}
+.pill.on[data-c="china"] {background:var(--china);border-color:var(--china);color:#fff}
+.pill.on[data-c="europe"]{background:var(--europe);border-color:var(--europe);color:#fff}
+.pill.on[data-c="usa"]   {background:var(--usa);border-color:var(--usa);color:#fff}
+
+/* HERO */
+.hero{padding:100px 48px 72px;text-align:center;max-width:860px;margin:0 auto}
+.eyebrow{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+.hero-h{font-family:'Fraunces',serif;font-size:clamp(38px,6vw,76px);font-weight:900;line-height:1.0;letter-spacing:-1.5px;margin-bottom:20px}
+.hero-h em{font-style:italic;font-weight:300;color:var(--muted)}
+.hero-p{font-size:15px;color:var(--muted);line-height:1.9;max-width:620px;margin:0 auto 36px}
+.choose{font-size:12px;color:var(--muted);margin-bottom:14px;font-style:italic}
+.flag-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.fbtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 18px;border-radius:8px;border:1px solid var(--border);background:var(--surface);cursor:pointer;transition:all .2s;font-family:'Epilogue',sans-serif}
+.fbtn:hover{transform:translateY(-3px)}
+.fbtn .fi{font-size:28px}
+.fbtn .fn{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.fbtn[data-c="india"]:hover {border-color:var(--india); background:var(--india-d)}
+.fbtn[data-c="japan"]:hover {border-color:var(--japan); background:var(--japan-d)}
+.fbtn[data-c="china"]:hover {border-color:var(--china); background:var(--china-d)}
+.fbtn[data-c="europe"]:hover{border-color:var(--europe);background:var(--europe-d)}
+.fbtn[data-c="usa"]:hover   {border-color:var(--usa);   background:var(--usa-d)}
+
+/* COUNTRY VIEW */
+.cview{display:none;padding-bottom:80px}
+.cview.on{display:block}
+
+/* Banner */
+.banner{padding:44px 48px 36px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center}
+.b-flag{font-size:44px;margin-bottom:8px}
+.b-name{font-family:'Fraunces',serif;font-size:clamp(28px,4vw,54px);font-weight:900;line-height:1;margin-bottom:6px}
+.b-sub{font-size:13px;color:var(--muted);font-style:italic;max-width:560px;line-height:1.7}
+.b-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:6px;overflow:hidden;min-width:420px}
+.bst{background:var(--surface);padding:14px 16px;text-align:center}
+.bst-v{font-family:'Fraunces',serif;font-size:24px;font-weight:700;display:block;margin-bottom:2px}
+.bst-l{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;line-height:1.3}
+
+/* Journey pipeline */
+.journey{padding:40px 48px 0}
+.j-head{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:28px;display:flex;align-items:center;gap:12px}
+.j-head::after{content:'';flex:1;height:1px;background:var(--border)}
+.pipeline{position:relative;padding-left:28px}
+.pipeline::before{content:'';position:absolute;left:7px;top:14px;bottom:24px;width:2px;background:linear-gradient(to bottom,var(--ac) 60%,transparent)}
+.pnode{position:relative;display:grid;grid-template-columns:1fr 300px;gap:24px;margin-bottom:36px;align-items:start}
+.pnode::before{content:'';position:absolute;left:-22px;top:16px;width:10px;height:10px;border-radius:50%;background:var(--ac);border:2px solid var(--bg);box-shadow:0 0 0 3px rgba(255,255,255,0.06)}
+.p-step{font-size:9px;letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:5px;color:var(--ac)}
+.p-hed{font-family:'Fraunces',serif;font-size:19px;font-weight:700;line-height:1.2;margin-bottom:8px}
+.p-body{font-size:12.5px;color:var(--muted);line-height:1.8}
+.p-body strong{color:var(--text);font-weight:600}
+.p-card{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:14px 16px}
+.pc-lbl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.pc-row{display:flex;justify-content:space-between;gap:10px;font-size:11px;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid var(--faint)}
+.pc-row:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.pk{color:var(--muted)} .pv{font-weight:600;text-align:right}
+
+/* Petrochemical tree */
+.petro-section{padding:44px 48px;border-top:1px solid var(--border);margin-top:8px}
+.petro-head{font-family:'Fraunces',serif;font-size:22px;font-weight:700;margin-bottom:6px}
+.petro-sub{font-size:13px;color:var(--muted);margin-bottom:28px;line-height:1.7;max-width:640px}
+.petro-tree{display:grid;grid-template-columns:160px 1fr;gap:0;align-items:start}
+.pt-root{background:var(--ac);color:#fff;border-radius:6px;padding:16px;text-align:center;position:relative;margin-top:40px}
+.pt-root-icon{font-size:28px;display:block;margin-bottom:4px}
+.pt-root-name{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.pt-branches{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-left:24px;position:relative}
+.pt-branches::before{content:'';position:absolute;left:0;top:50%;width:24px;height:2px;background:var(--border)}
+.pt-branch{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:12px}
+.pt-b-name{font-size:12px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.pt-b-icon{font-size:16px}
+.pt-b-items{display:flex;flex-direction:column;gap:4px}
+.pt-item{font-size:10px;color:var(--muted);padding:3px 6px;background:var(--faint);border-radius:3px;line-height:1.3}
+.pt-item strong{color:var(--text);font-weight:600;display:block}
+
+/* Three panels */
+.tpanels{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border-top:1px solid var(--border)}
+.tp{background:var(--surface);padding:28px 24px}
+.tp-lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.tp-num{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--ac);font-size:9px;font-weight:700;color:#fff;flex-shrink:0}
+.tp-title{font-family:'Fraunces',serif;font-size:17px;font-weight:700;margin-bottom:10px;line-height:1.2}
+.tp-body{font-size:12px;color:var(--muted);line-height:1.8}
+.tp-body strong{color:var(--text);font-weight:600}
+.res-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.rl{font-size:10px;color:var(--muted);width:72px;flex-shrink:0}
+.rt{flex:1;height:7px;background:var(--faint);border-radius:3px;overflow:hidden}
+.rf{height:100%;border-radius:3px;background:var(--ac)}
+.rv{font-size:10px;font-weight:700;width:48px;text-align:right}
+.case-box{margin-top:12px;background:var(--faint);border-radius:4px;padding:12px;font-size:11px;line-height:1.7;color:var(--muted)}
+.case-box strong{color:var(--text)}
+.case-tag{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:var(--ac);margin-bottom:5px}
+
+/* Derisking */
+.derisk{padding:40px 48px;border-top:1px solid var(--border)}
+.dr-title{font-family:'Fraunces',serif;font-size:20px;font-weight:700;margin-bottom:4px}
+.dr-sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+.dr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.dri{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:12px 14px}
+.dri-icon{font-size:18px;margin-bottom:5px}
+.dri-name{font-size:11px;font-weight:700;margin-bottom:3px}
+.dri-val{font-size:10px;color:var(--muted);line-height:1.6}
+
+/* GLOBAL COMPARE */
+.gcompare{padding:60px 48px;border-top:2px solid var(--border)}
+.gc-h{font-family:'Fraunces',serif;font-size:clamp(22px,3vw,38px);font-weight:900;margin-bottom:6px}
+.gc-sub{font-size:13px;color:var(--muted);margin-bottom:32px;max-width:600px;line-height:1.8}
+.ctable{width:100%;border-collapse:collapse;font-size:12px;border:1px solid var(--border)}
+.ctable th{background:var(--surface);padding:10px 14px;text-align:left;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);border:1px solid var(--border);font-weight:600}
+.ctable td{padding:12px 14px;border:1px solid var(--faint);vertical-align:top;line-height:1.6}
+.ctable tr:hover td{background:var(--surface)}
+.cc{display:flex;align-items:center;gap:8px;font-weight:700}
+.cf{font-size:18px}
+.sp{display:inline-block;padding:3px 9px;border-radius:10px;font-size:10px;font-weight:700}
+.sp-h{background:rgba(22,163,74,.2);color:#4ade80}
+.sp-m{background:rgba(234,179,8,.2);color:#fbbf24}
+.sp-l{background:rgba(239,68,68,.2);color:#f87171}
+.tm{color:var(--muted);font-size:11px}
+
+/* INTERDEPENDENCE TIMELINE */
+.tl-section{padding:60px 48px;border-top:1px solid var(--border);background:var(--surface)}
+.tl-h{font-family:'Fraunces',serif;font-size:clamp(22px,3vw,36px);font-weight:900;margin-bottom:6px}
+.tl-sub{font-size:13px;color:var(--muted);margin-bottom:36px;max-width:640px;line-height:1.8}
+.tline{position:relative;padding-left:36px;max-width:820px}
+.tline::before{content:'';position:absolute;left:10px;top:6px;bottom:6px;width:2px;background:linear-gradient(to bottom,#f97316,#3b82f6,#22c55e,#a855f7,#ef4444,#06b6d4,#f59e0b)}
+.tlitem{position:relative;display:grid;grid-template-columns:70px 1fr;gap:16px;margin-bottom:28px;align-items:start}
+.tlitem::before{content:'';position:absolute;left:-28px;top:5px;width:10px;height:10px;border-radius:50%;background:attr(data-col);border:2px solid var(--bg)}
+.tlyear{font-family:'Fraunces',serif;font-size:17px;font-weight:700;padding-top:1px;line-height:1}
+.tlevent{font-size:13px;font-weight:700;margin-bottom:3px}
+.tldetail{font-size:12px;color:var(--muted);line-height:1.65}
+
+/* PETROCHEM DEPENDENCY BIG PANEL */
+.petrodep{padding:60px 48px;border-top:2px solid var(--border)}
+.pd-h{font-family:'Fraunces',serif;font-size:clamp(22px,3vw,38px);font-weight:900;margin-bottom:8px}
+.pd-sub{font-size:14px;color:var(--muted);margin-bottom:36px;max-width:660px;line-height:1.8}
+.pd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1px;background:var(--border);border:1px solid var(--border)}
+.pdcard{background:var(--surface);padding:24px}
+.pdc-icon{font-size:32px;margin-bottom:10px}
+.pdc-name{font-size:16px;font-weight:700;margin-bottom:4px;font-family:'Fraunces',serif}
+.pdc-from{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;font-weight:600}
+.pdc-body{font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:12px}
+.pdc-body strong{color:var(--text);font-weight:600}
+.pdc-examples{display:flex;flex-wrap:wrap;gap:5px}
+.pdc-ex{font-size:10px;background:var(--faint);padding:3px 8px;border-radius:12px;color:var(--text)}
+
+/* FOOTER */
+.footer{background:#080a10;border-top:1px solid var(--border);padding:32px 48px;display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px;font-size:11px;color:var(--muted)}
+.ft{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#2a3040;margin-bottom:8px;font-weight:700}
+.fseries{display:flex;flex-direction:column;gap:5px}
+.fsi{display:flex;gap:8px;font-size:11px}
+.fnum{font-size:9px;font-weight:700;color:#2a3040;width:14px}
+.fsn{color:var(--muted)} .fsn.cur{color:var(--text);font-weight:600}
+
+/* Animations */
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.cview.on .pnode{animation:up .45s ease both}
+.cview.on .pnode:nth-child(1){animation-delay:.04s}
+.cview.on .pnode:nth-child(2){animation-delay:.09s}
+.cview.on .pnode:nth-child(3){animation-delay:.14s}
+.cview.on .pnode:nth-child(4){animation-delay:.19s}
+.cview.on .pnode:nth-child(5){animation-delay:.24s}
+
+@media(max-width:860px){
+  .banner{grid-template-columns:1fr;gap:20px}
+  .b-stats{grid-template-columns:repeat(2,1fr);min-width:0}
+  .pnode{grid-template-columns:1fr}
+  .tpanels{grid-template-columns:1fr}
+  .petro-tree{grid-template-columns:1fr}
+  .pt-branches{grid-template-columns:1fr;padding-left:0}
+  .gcompare,.tl-section,.petrodep,.journey,.petro-section,.derisk{padding:32px 20px}
+  .hero{padding:80px 20px 60px}
+  .banner{padding:32px 20px}
+  .footer{grid-template-columns:1fr;padding:24px 20px}
+  .ctable{font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">⚡ Energy to You</div>
+  <div class="nav-pills">
+    <button class="pill" data-c="india"  onclick="show('india',this)">🇮🇳 India</button>
+    <button class="pill" data-c="japan"  onclick="show('japan',this)">🇯🇵 Japan</button>
+    <button class="pill" data-c="china"  onclick="show('china',this)">🇨🇳 China</button>
+    <button class="pill" data-c="europe" onclick="show('europe',this)">🇪🇺 Europe</button>
+    <button class="pill" data-c="usa"    onclick="show('usa',this)">🇺🇸 USA</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="eyebrow">Series IV · Distribution, Last Mile &amp; Petrochemical Dependency</div>
+  <h1 class="hero-h">How energy<br><em>reaches you</em></h1>
+  <p class="hero-p">From an oilfield in the Arabian Desert to the flame under your pot. From a gas terminal in Louisiana to the power socket in your wall. The journey spans thousands of kilometres, crosses a dozen borders, and rests on infrastructure so interconnected that a disruption in one place reshapes daily life on the other side of the world.</p>
+  <p class="choose">Select a country to follow the full journey</p>
+  <div class="flag-row">
+    <div class="fbtn" data-c="india"  onclick="show('india',null)"><div class="fi">🇮🇳</div><div class="fn">India</div></div>
+    <div class="fbtn" data-c="japan"  onclick="show('japan',null)"><div class="fi">🇯🇵</div><div class="fn">Japan</div></div>
+    <div class="fbtn" data-c="china"  onclick="show('china',null)"><div class="fi">🇨🇳</div><div class="fn">China</div></div>
+    <div class="fbtn" data-c="europe" onclick="show('europe',null)"><div class="fi">🇪🇺</div><div class="fn">Europe</div></div>
+    <div class="fbtn" data-c="usa"    onclick="show('usa',null)"><div class="fi">🇺🇸</div><div class="fn">USA</div></div>
+  </div>
+</section>
+
+<!-- ═══════════ INDIA ═══════════ -->
+<div class="cview" id="v-india" style="--ac:var(--india)">
+  <div class="banner">
+    <div><div class="b-flag">🇮🇳</div><div class="b-name" style="color:var(--india)">India</div><p class="b-sub">1.4 billion people · World's 3rd largest oil importer · 332 million LPG households · ~40% domestic energy, ~60% imported</p></div>
+    <div class="b-stats">
+      <div class="bst"><span class="bst-v" style="color:var(--india)">74</span><span class="bst-l">days oil reserve</span></div>
+      <div class="bst"><span class="bst-v" style="color:var(--india)">5–7</span><span class="bst-l">days LNG storage</span></div>
+      <div class="bst"><span class="bst-v" style="color:var(--india)">52%</span><span class="bst-l">Gulf oil share</span></div>
+      <div class="bst"><span class="bst-v" style="color:var(--india)">60%</span><span class="bst-l">LPG imported</span></div>
+    </div>
+  </div>
+
+  <div class="journey">
+    <div class="j-head">Journey · Wellhead to your kitchen cylinder</div>
+    <div class="pipeline">
+      <div class="pnode">
+        <div><div class="p-step">Step 1 · Origin</div><div class="p-hed">Arabian Gulf &amp; Russian oilfields</div><div class="p-body">Crude oil is pumped from reservoirs 2–4 km below the Saudi desert and Siberian tundra. India's largest single supplier is now <strong>Russia</strong> (36%), whose Urals blend loads at Primorsk and Novorossiysk. Gulf crude loads at <strong>Ras Tanura (Saudi)</strong> and <strong>Basra (Iraq)</strong> — both requiring Hormuz transit. Russian crude now reaches India via Cape of Good Hope, bypassing Hormuz entirely.</div></div>
+        <div class="p-card"><div class="pc-lbl">India's crude sources 2024</div>
+          <div class="pc-row"><span class="pk">Russia</span><span class="pv">36% — Urals blend</span></div>
+          <div class="pc-row"><span class="pk">Iraq</span><span class="pv">20% — Basra Light/Heavy</span></div>
+          <div class="pc-row"><span class="pk">Saudi Arabia</span><span class="pv">16% — Arab Heavy</span></div>
+          <div class="pc-row"><span class="pk">UAE</span><span class="pv">7% — Murban</span></div>
+          <div class="pc-row"><span class="pk">Others (Nigeria, Angola)</span><span class="pv">21%</span></div>
+        </div>
+      </div>
+      <div class="pnode">
+        <div><div class="p-step">Step 2 · Transit</div><div class="p-hed">VLCC tanker · 8–22 day voyage</div><div class="p-body">A <strong>Very Large Crude Carrier (VLCC)</strong> — 330 metres long, 2 million barrel capacity — departs the loading port. Gulf tankers transit the 21 km Hormuz Strait and cross the Arabian Sea to Indian ports in ~8 days. Russian tankers from the Baltic sail ~22 days via the Cape of Good Hope. Freight cost: $3–6/barrel. India now operates a <strong>strategic petroleum reserve</strong> at Visakhapatnam, Mangalore and Padur (5.33 million tonnes capacity) as a buffer against transit disruptions.</div></div>
+        <div class="p-card"><div class="pc-lbl">Key Indian import terminals</div>
+          <div class="pc-row"><span class="pk">Vadinar, Gujarat</span><span class="pv">Largest · Jamnagar complex</span></div>
+          <div class="pc-row"><span class="pk">Paradip, Odisha</span><span class="pv">IOC refinery hub</span></div>
+          <div class="pc-row"><span class="pk">Mundra, Gujarat</span><span class="pv">Nayara Energy</span></div>
+          <div class="pc-row"><span class="pk">Mangalore, Karnataka</span><span class="pv">MRPL + SPR cavern</span></div>
+        </div>
+      </div>
+      <div class="pnode">
+        <div><div class="p-step">Step 3 · Refining</div><div class="p-hed">Jamnagar · the world's largest refinery</div><div class="p-body">Reliance Industries' <strong>Jamnagar complex</strong> processes 1.24 million barrels/day — the single largest refinery on earth. IOC, BPCL, HPCL operate further refineries. Crude is heated in distillation columns: LPG boils off first (~40°C), then naphtha, then petrol, then diesel, then fuel oil. India's 23 refineries collectively produce petrol, diesel, LPG, aviation fuel, naphtha, bitumen and petrochemical feedstocks.</div></div>
+        <div class="p-card"><div class="pc-lbl">Indian refining output</div>
+          <div class="pc-row"><span class="pk">Total refining capacity</span><span class="pv">~5.0M bpd</span></div>
+          <div class="pc-row"><span class="pk">LPG yield from crude</span><span class="pv">~4.2% of output</span></div>
+          <div class="pc-row"><span class="pk">Domestic LPG production</span><span class="pv">~12.4 MT/yr (40% of need)</span></div>
+          <div class="pc-row"><span class="pk">Petrochemical naphtha</span><span class="pv">Fed into polymer plants</span></div>
+        </div>
+      </div>
+      <div class="pnode">
+        <div><div class="p-step">Step 4 · Distribution</div><div class="p-hed">200 bottling plants · 10,000 distributors</div><div class="p-body">LPG flows via pipeline from refineries to ~200 bottling plants (Indane, HP Gas, Bharat Gas). The iconic <strong>14.2 kg cylinder</strong> is filled to IS 4576 specification — a butane-rich blend. Cylinders move by truck to ~10,000 local distributors, who deliver to households. Urban areas increasingly receive <strong>piped natural gas (PNG)</strong> directly to kitchens. Rural last-mile delivery often involves 3-wheel vehicles on unpaved roads. LNG for industry arrives at regasification terminals at Dahej, Hazira, Kochi.</div></div>
+        <div class="p-card"><div class="pc-lbl">Distribution network</div>
+          <div class="pc-row"><span class="pk">Bottling plants</span><span class="pv">~200 nationwide</span></div>
+          <div class="pc-row"><span class="pk">LPG distributors</span><span class="pv">~10,000</span></div>
+          <div class="pc-row"><span class="pk">Cylinder spec</span><span class="pv">14.2 kg, IS 4576</span></div>
+          <div class="pc-row"><span class="pk">PNG city connections</span><span class="pv">12M+ (growing fast)</span></div>
+          <div class="pc-row"><span class="pk">LNG terminals</span><span class="pv">Dahej, Hazira, Kochi, Mundra</span></div>
+        </div>
+      </div>
+      <div class="pnode">
+        <div><div class="p-step">Step 5 · End Use</div><div class="p-hed">Your kitchen, your crops, your clothes</div><div class="p-body">The LPG cylinder connects to a stove calibrated for butane-rich gas. Beyond cooking, India's <strong>fertilizer industry</strong> uses LNG as feedstock for urea production — feeding 600 million farmers. The petrochemical sector converts naphtha into <strong>polypropylene and polyethylene</strong> — the plastics in packaging, pipes, automotive parts. Synthetic textiles (polyester in clothing) also originate from oil-derived PTA and MEG. A single barrel of crude oil reaching India generates energy, food security and manufactured goods simultaneously.</div></div>
+        <div class="p-card"><div class="pc-lbl">End-use sectors</div>
+          <div class="pc-row"><span class="pk">Household cooking (LPG)</span><span class="pv">332M homes</span></div>
+          <div class="pc-row"><span class="pk">Fertilizer (LNG→urea)</span><span class="pv">33 urea plants, 25 MT/yr</span></div>
+          <div class="pc-row"><span class="pk">Polymers (naphtha→PE/PP)</span><span class="pv">Growing petrochemical sector</span></div>
+          <div class="pc-row"><span class="pk">Textiles (PTA/MEG)</span><span class="pv">World's 2nd largest textile exporter</span></div>
+          <div class="pc-row"><span class="pk">Transport fuels</span><span class="pv">Petrol, diesel, aviation</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tpanels">
+    <div class="tp">
+      <div class="tp-lbl"><span class="tp-num" data-n="A"></span>Geopolitical Interdependence</div>
+      <div class="tp-title">Balanced sourcing as strategic policy</div>
+      <div class="tp-body">India deliberately maintains supply relationships with <strong>multiple geopolitical blocs simultaneously</strong> — buying Russian crude at market-determined prices, maintaining Gulf contracts, and sourcing African crude. This is an energy engineering decision: no single supplier exceeds 36% of supply. India's refineries are designed to process multiple crude grades, giving flexibility that single-grade refineries lack.
+      <div class="res-row"><span class="rl">Oil reserves</span><div class="rt"><div class="rf" style="width:74%"></div></div><span class="rv">74 days</span></div>
+      <div class="res-row"><span class="rl">LNG storage</span><div class="rt"><div class="rf" style="width:6%"></div></div><span class="rv">5–7 days</span></div>
+      <div class="res-row"><span class="rl">Coal stock</span><div class="rt"><div class="rf" style="width:30%"></div></div><span class="rv">~30 days</span></div>
+      </div>
+    </div>
+    <div class="tp">
+      <div class="tp-lbl"><span class="tp-num" data-n="B"></span>Strategic Reserves &amp; Crisis Plans</div>
+      <div class="tp-title">Underground caverns &amp; the SPR programme</div>
+      <div class="tp-body">India's <strong>Strategic Petroleum Reserve (SPR)</strong> stores crude oil in underground rock caverns at Visakhapatnam (1.33 MT), Mangalore (1.5 MT), and Padur (2.5 MT) — total 5.33 MT, approximately 9.5 days of net imports. Expansion to 12.5 MT is planned. India is also an IEA associate country and can coordinate emergency releases. For LNG, no equivalent strategic reserve exists — the 5–7 days represents operational tank storage at regasification terminals only.</div>
+    </div>
+    <div class="tp">
+      <div class="tp-lbl"><span class="tp-num" data-n="C"></span>Case Study · 2022 Russia Sanctions</div>
+      <div class="tp-title">How India restructured its crude supply in 18 months</div>
+      <div class="tp-body">
+      <div class="case-box"><div class="case-tag">Case Study</div><strong>2022:</strong> Western sanctions on Russia created a global crude price differential. Indian refiners — who had built multi-grade processing capability — began purchasing Urals blend at market-determined prices. Russia's share of Indian crude imports grew from ~0.2% (2021) to ~36% (2024). India simultaneously maintained Gulf contracts and added African sources, demonstrating how refinery flexibility enables supply portfolio restructuring without infrastructure replacement.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="derisk">
+    <div class="dr-title">India's energy derisking strategy</div>
+    <div class="dr-sub">Mechanisms used to reduce exposure to single-source supply disruption</div>
+    <div class="dr-grid">
+      <div class="dri"><div class="dri-icon">🏔️</div><div class="dri-name">Underground SPR</div><div class="dri-val">5.33 MT in rock caverns at 3 sites. Target: 12.5 MT expansion.</div></div>
+      <div class="dri"><div class="dri-icon">🔀</div><div class="dri-name">Multi-source crude</div><div class="dri-val">12+ countries supply crude. No single source above 36%.</div></div>
+      <div class="dri"><div class="dri-icon">🌬️</div><div class="dri-name">Renewable buildout</div><div class="dri-val">190 GW renewable capacity installed. Target: 500 GW by 2030.</div></div>
+      <div class="dri"><div class="dri-icon">🔥</div><div class="dri-name">Coal buffer</div><div class="dri-val">Domestic coal (~50% of power) provides backstop independent of imports.</div></div>
+      <div class="dri"><div class="dri-icon">🏭</div><div class="dri-name">Refinery flexibility</div><div class="dri-val">Multi-grade refineries can process different crude types — Arab Heavy, Urals, WTI.</div></div>
+      <div class="dri"><div class="dri-icon">🛢️</div><div class="dri-name">PNG expansion</div><div class="dri-val">City gas distribution reduces LPG cylinder dependency in urban areas.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ JAPAN ═══════════ -->
+<div class="cview" id="v-japan" style="--ac:var(--japan)">
+  <div class="banner">
+    <div><div class="b-flag">🇯🇵</div><div class="b-name" style="color:var(--japan)">Japan</div><p class="b-sub">125 million people · 95% of energy imported · World's largest LNG importer · Most energy-import-dependent developed economy</p></div>
+    <div class="b-stats">
+      <div class="bst"><span class="bst-v" style="color:var(--japan)">150</span><span class="bst-l">days oil reserve</span></div>
+      <div class="bst"><span class="bst-v" style="color:var(--japan)">7–10</span><span class="bst-l">days LNG storage</span></div>
+      <div class="bst"><span class="bst-v" style="color:var(--japan)">85%</span><span class="bst-l">Gulf oil dependency</span></div>
+      <div class="bst"><span class="bst-v" style="color:var(--japan)">75MT</span><span class="bst-l">LNG imports/yr</span></div>
+    </div>
+  </div>
+  <div class="journey">
+    <div class="j-head">Journey · LNG terminal to power socket and kitchen</div>
+    <div class="pipeline">
+      <div class="pnode">
+        <div><div class="p-step">Step 1 · Origin</div><div class="p-hed">Australian gas fields &amp; Qatari North Field</div><div class="p-body">Japan's primary LNG sources are <strong>Australia</strong> (Gorgon, Ichthys, Wheatstone, APLNG — 39% of imports) and <strong>Qatar</strong> (North Field — 13%). Both are lean-to-rich methane. Australia's LNG loads at Karratha, Darwin and Gladstone. Qatar loads at Ras Laffan. For crude oil, Japan depends heavily on Saudi Arabia (39%) and UAE (11%) — both behind the Hormuz Strait.</div></div>
+        <div class="p-card"><div class="pc-lbl">LNG supply sources</div>
+          <div class="pc-row"><span class="pk">Australia</span><span class="pv">39% — Gorgon, Ichthys</span></div>
+          <div class="pc-row"><span class="pk">Qatar</span><span class="pv">13% — North Field</span></div>
+          <div class="pc-row"><span class="pk">Malaysia</span><span class="pv">10% — MLNG Bintulu</span></div>
+          <div class="pc-row"><span class="pk">USA</span><span class="pv">9% — Sabine Pass</span></div>
+          <div class="pc-row"><span class="pk">Russia (Sakhalin-2)</span><span class="pv">7%</span></div>
+        </div>
+      </div>
+      <div class="pnode">
+        <div><div class="p-step">Step 2 · Transit</div><div class="p-hed">LNG carrier · −162°C · 9–18 days</div><div class="p-body">LNG is cooled to <strong>−162°C</strong> at the export terminal, shrinking to 1/600th its volume and loaded onto cryogenic LNG carriers. These specialist ships — costing $200M+ each — take 9 days from Australia and 18 days from Qatar. Japan operates <strong>~30 LNG receiving terminals</strong> nationwide — more than any other country — specifically because post-Fukushima (2011) Japan needed to rapidly increase LNG imports to replace nuclear output.</div></div>
+        <div class="p-card"><div class="pc-lbl">Key Japanese LNG terminals</div>
+          <div class="pc-row"><span class="pk">Negishi (JERA)</span><span class="pv">Tokyo Bay — largest</span></div>
+          <div class="pc-row"><span class="pk">Sodegaura (JERA)</span><span class="pv">Tokyo Bay</span></div>
+          <div class="pc-row"><span class="pk">Himeji (Osaka Gas)</span><span class="pv">Kansai region</span></div>
+          <div class="pc-row"><span class="pk">Senboku (Osaka Gas)</span><span class="pv">Osaka</span></div>
+          <div class="pc-row"><span class="pk">Total terminals</span><span class="pv">~30 nationwide</span></div>
+        </div>
+      </div>
+      <div class="pnode">
+        <div><div class="p-step">Step 3 · Regasification</div><div class="p-hed">From −162°C liquid back to gas</div><div class="p-body">At receiving terminals, LNG is warmed using seawater heat exchangers — reverting to gaseous methane. It then enters Japan's high-pressure gas transmission network operated by <strong>Tokyo Gas, Osaka Gas, Toho Gas</strong>. Japan's terminals are <strong>multi-specification capable</strong> — JERA terminals can blend gas from different sources to achieve the required calorific value before distribution. This flexibility, built post-Fukushima, means Japan is less constrained by gas composition than most importers.</div></div>
+        <div class="p-card"><div class="pc-lbl">End-use split</div>
+          <div class="pc-row"><span class="pk">Power generation</span><span class="pv">58% of LNG use</span></div>
+          <div class="pc-row"><span class="pk">Industrial heat</span><span class="pv">22%</span></div>
+          <div class="pc-row"><span class="pk">Residential/commercial</span><span class="pv">12%</span></div>
+          <div class="pc-row"><span class="pk">City gas (PNG)</span><span class="pv">8%</span></div>
+        </div>
+      </div>
+      <div class="pnode">
+        <div><div class="p-step">Step 4 · Power Grid</div><div class="p-hed">Gas-fired plants → national grid → your socket</div><div class="p-body">LNG-fired combined-cycle power plants (CCGT) generate ~38% of Japan's electricity. The power flows into the national grid operated by 10 regional utilities. Japan operates <strong>two separate AC frequency grids</strong> — 50Hz in eastern Japan (Tokyo) and 60Hz in western Japan (Osaka/Kobe) — connected by limited interconnectors. This legacy infrastructure means power cannot flow freely nationwide in emergencies. Semiconductor fabrication plants (TSMC Kumamoto, Kioxia) require uninterrupted 24/7 power supply.</div></div>
+        <div class="p-card"><div class="pc-lbl">Power generation mix</div>
+          <div class="pc-row"><span class="pk">LNG (gas)</span><span class="pv">38% of electricity</span></div>
+          <div class="pc-row"><span class="pk">Coal</span><span class="pv">31%</span></div>
+          <div class="pc-row"><span class="pk">Nuclear (restarting)</span><span class="pv">10%</span></div>
+          <div class="pc-row"><span class="pk">Hydro + Solar</span><span class="pv">14%</span></div>
+          <div class="pc-row"><span class="pk">Oil</span><span class="pv">7%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tpanels">
+    <div class="tp">
+      <div class="tp-lbl"><span class="tp-num" data-n="A"></span>Geopolitical Interdependence</div>
+      <div class="tp-title">The most import-dependent major economy</div>
+      <div class="tp-body">Japan has <strong>virtually no domestic fossil fuel reserves</strong>. Its entire industrial economy — the 3rd largest on earth — runs on imported energy. This structural reality has shaped Japanese foreign policy for a century. Japan maintains formal energy security alliances with Australia (long-term LNG contracts), the Gulf states (oil), and the USA (security umbrella). Post-Fukushima, Japan shut 54 nuclear reactors and replaced their output entirely with imported LNG — structurally increasing dependence overnight.
+      <div class="res-row"><span class="rl">Oil reserves</span><div class="rt"><div class="rf" style="width:100%"></div></div><span class="rv">~150 days</span></div>
+      <div class="res-row"><span class="rl">LNG storage</span><div class="rt"><div class="rf" style="width:6%"></div></div><span class="rv">7–10 days</span></div>
+      </div>
+    </div>
+    <div class="tp">
+      <div class="tp-lbl"><span class="tp-num" data-n="B"></span>Strategic Reserves &amp; Crisis Plans</div>
+      <div class="tp-title">IEA member · world's largest oil reserve ratio</div>
+      <div class="tp-body">Japan holds <strong>~150 days of oil reserves</strong> — one of the highest ratios among IEA members, split between government-held and industry-held stocks. Japan participates in IEA emergency reserve release mechanisms. For LNG, the 7–10 days of operational storage reflects terminal tank capacity only — no strategic reserve equivalent exists. Japan's crisis response plan involves <strong>fuel switching</strong>: oil-fired power plants can substitute for gas plants in emergencies, providing a backstop not available to most countries.</div>
+    </div>
+    <div class="tp">
+      <div class="tp-lbl"><span class="tp-num" data-n="C"></span>Case Study · Post-Fukushima 2011</div>
+      <div class="tp-title">Rebuilding an energy system in 12 months</div>
+      <div class="tp-body"><div class="case-box"><div class="case-tag">Case Study</div><strong>March 2011:</strong> Fukushima Daiichi accident triggered shutdown of all 54 nuclear reactors over subsequent months. These had provided 30% of Japan's electricity. Japan replaced this capacity almost entirely with LNG-fired generation, increasing LNG imports from 70 MT/yr to 88 MT/yr within 18 months. Global LNG spot prices rose 40% as Japan absorbed available supply. This demonstrated both Japan's logistical capability and its acute systemic vulnerability to any single energy source disruption.</div></div>
+    </div>
+  </div>
+  <div class="derisk">
+    <div class="dr-title">Japan's energy derisking strategy</div>
+    <div class="dr-sub">Highest per-capita investment in energy security infrastructure globally</div>
+    <div class="dr-grid">
+      <div class="dri"><div class="dri-icon">⛽</div><div class="dri-name">150-day oil reserves</div><div class="dri-val">Largest reserve ratio of any major economy. Split: government + industry held.</div></div>
+      <div class="dri"><div class="dri-icon">🏭</div><div class="dri-name">Multi-spec LNG terminals</div><div class="dri-val">30 terminals nationwide. Can blend different-spec sources to required calorific value.</div></div>
+      <div class="dri"><div class="dri-icon">⚛️</div><div class="dri-name">Nuclear restart</div><div class="dri-val">12 reactors restarted (2023–24). Target: 20% of electricity from nuclear by 2030.</div></div>
+      <div class="dri"><div class="dri-icon">🔁</div><div class="dri-name">Fuel switching capability</div><div class="dri-val">Oil-fired power plants maintained as gas backup. Rare globally.</div></div>
+      <div class="dri"><div class="dri-icon">☀️</div><div class="dri-name">Renewable expansion</div><div class="dri-val">130 GW solar+wind installed. Offshore wind pipeline: 30 GW by 2030.</div></div>
+      <div class="dri"><div class="dri-icon">🤝</div><div class="dri-name">Long-term LNG contracts</div><div class="dri-val">20-year contracts with Australia, Qatar, Malaysia lock in baseload supply.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ CHINA ═══════════ -->
+<div class="cview" id="v-china" style="--ac:var(--china)">
+  <div class="banner">
+    <div><div class="b-flag">🇨🇳</div><div class="b-name" style="color:var(--china)">China</div><p class="b-sub">1.4 billion people · World's largest energy consumer · World's largest crude oil importer · 55% coal, growing LNG and renewables</p></div>
+    <div class="b-stats">
+      <div class="bst"><span class="bst-v" style="color:var(--china)">~108</span><span class="bst-l">days oil reserve</span></div>
+      <div class="bst"><span class="bst-v" style="color:var(--china)">14–21</span><span class="bst-l">days LNG storage</span></div>
+      <div class="bst"><span class="bst-v" style="color:var(--china)">55%</span><span class="bst-l">coal in energy mix</span></div>
+      <div class="bst"><span class="bst-v" style="color:var(--china)">50%</span><span class="bst-l">domestic LPG</span></div>
+    </div>
+  </div>
+  <div class="journey">
+    <div class="j-head">Journey · From multiple origins to the world's largest energy market</div>
+    <div class="pipeline">
+      <div class="pnode">
+        <div><div class="p-step">Step 1 · Origin</div><div class="p-hed">The most diversified import portfolio on earth</div><div class="p-body">China imports crude from <strong>Russia (19%), Saudi Arabia (17%), Iraq (11%), UAE (7%), Angola, Brazil, Kuwait and others</strong>. This deliberate diversification — across multiple continents and geopolitical blocs — is a core energy security policy. Domestic production (~4M bpd from Daqing, Shengli and Tarim fields) covers ~35% of consumption. The remainder is imported via tanker, plus the <strong>Russia–China ESPO pipeline</strong> (East Siberia–Pacific Ocean) which now delivers ~800,000 bpd overland.</div></div>
+        <div class="p-card"><div class="pc-lbl">China crude sources</div>
+          <div class="pc-row"><span class="pk">Russia (ESPO + tanker)</span><span class="pv">19% — largest supplier</span></div>
+          <div class="pc-row"><span class="pk">Saudi Arabia</span><span class="pv">17%</span></div>
+          <div class="pc-row"><span class="pk">Iraq</span><span class="pv">11%</span></div>
+          <div class="pc-row"><span class="pk">Angola, Brazil</span><span class="pv">~12% combined</span></div>
+          <div class="pc-row"><span class="pk">Domestic production</span><span class="pv">~4M bpd (35%)</span></div>
+        </div>
+      </div>
+      <div class="pnode">
+        <div><div class="p-step">Step 2 · Transit</div><div class="p-hed">Tankers + pipelines + overland routes</div><div class="p-body">China receives energy via multiple routes simultaneously: <strong>Gulf tankers</strong> via Hormuz and Malacca Strait (~8–14 days), <strong>ESPO pipeline</strong> from Eastern Siberia (overland, no chokepoint), <strong>Central Asia Gas Pipeline</strong> (Turkmenistan–China, 1,833 km, 55 BCM/yr capacity), and <strong>Myanmar pipeline</strong> (bypassing Malacca). The Malacca Strait — through which 80% of Chinese oil imports transit — is sometimes called China's "Malacca dilemma," and has driven investment in overland pipeline alternatives.</div></div>
+        <div class="p-card"><div class="pc-lbl">China's import routes</div>
+          <div class="pc-row"><span class="pk">Tanker via Malacca</span><span class="pv">~80% of oil imports</span></div>
+          <div class="pc-row"><span class="pk">ESPO pipeline (Russia)</span><span class="pv">~800,000 bpd</span></div>
+          <div class="pc-row"><span class="pk">Central Asia pipeline (gas)</span><span class="pv">55 BCM/yr capacity</span></div>
+          <div class="pc-row"><span class="pk">Myanmar pipeline</span><span class="pv">~440,000 bpd oil</span></div>
+        </div>
+      </div>
+      <div class="pnode">
+        <div><div class="p-step">Step 3 · Refining &amp; Power</div><div class="p-hed">The coal backbone · LNG for peak demand</div><div class="p-body">Coal remains China's dominant fuel — powering 60% of electricity generation. China mines <strong>4,560 MT of coal/year</strong> — more than the rest of the world combined. This domestic coal base provides energy independence for baseload power, independent of any import. LNG is used for industrial heat, city gas, and peak power demand. China's <strong>1,600 GW of solar and wind</strong> (the largest in the world) is rapidly reducing coal's share, but coal remains the structural foundation of energy security.</div></div>
+        <div class="p-card"><div class="pc-lbl">China energy mix</div>
+          <div class="pc-row"><span class="pk">Coal</span><span class="pv">55% of primary energy</span></div>
+          <div class="pc-row"><span class="pk">Oil</span><span class="pv">19%</span></div>
+          <div class="pc-row"><span class="pk">Natural gas</span><span class="pv">9%</span></div>
+          <div class="pc-row"><span class="pk">Renewables + hydro</span><span class="pv">14%</span></div>
+          <div class="pc-row"><span class="pk">Nuclear</span><span class="pv">3%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tpanels">
+    <div class="tp">
+      <div class="tp-lbl"><span class="tp-num" data-n="A"></span>Geopolitical Interdependence</div>
+      <div class="tp-title">The "Malacca dilemma" and overland solutions</div>
+      <div class="tp-body">~80% of China's oil imports transit the <strong>Malacca Strait</strong> (2.7 km wide at narrowest) — a recognised strategic vulnerability. China has invested heavily in overland alternatives: ESPO pipeline (Russia), Central Asia Gas Pipeline (Turkmenistan), Myanmar pipeline, and the China-Pakistan Economic Corridor (CPEC) — which would eventually provide an overland route to the Arabian Sea via Gwadar port, bypassing Malacca entirely.
+      <div class="res-row"><span class="rl">Oil reserves</span><div class="rt"><div class="rf" style="width:72%"></div></div><span class="rv">~108 days</span></div>
+      <div class="res-row"><span class="rl">LNG storage</span><div class="rt"><div class="rf" style="width:14%"></div></div><span class="rv">14–21 days</span></div>
+      <div class="res-row"><span class="rl">Coal (domestic)</span><div class="rt"><div class="rf" style="width:100%"></div></div><span class="rv">133+ yrs</span></div>
+      </div>
+    </div>
+    <div class="tp">
+      <div class="tp-lbl"><span class="tp-num" data-n="B"></span>Strategic Reserves &amp; Crisis Plans</div>
+      <div class="tp-title">SPR + domestic coal as dual buffer</div>
+      <div class="tp-body">China's <strong>Strategic Petroleum Reserve</strong> is estimated at ~900 million barrels (~108 days of imports) — across government and commercial facilities at Zhoushan, Huangdao, Dalian and others. The true figure is not publicly disclosed. More significantly, China's <strong>domestic coal mines</strong> provide a structural energy buffer independent of any import disruption. No imported LNG disruption can shut Chinese power generation while coal remains available — a unique position among major economies.</div>
+    </div>
+    <div class="tp">
+      <div class="tp-lbl"><span class="tp-num" data-n="C"></span>Case Study · 2021 Energy Crisis</div>
+      <div class="tp-title">When coal shortages hit a coal-dependent grid</div>
+      <div class="tp-body"><div class="case-box"><div class="case-tag">Case Study</div><strong>Autumn 2021:</strong> China's coal power grid experienced simultaneous pressure from strong industrial demand, coal mine safety inspections reducing supply, and a ban on Australian coal imports. Over 20 provinces experienced power rationing — factories ran 3 days/week. The crisis, driven by domestic supply constraints rather than imports, demonstrated that even coal-dependent energy systems face structural vulnerabilities. China responded by increasing domestic coal production capacity significantly, reaching 4,560 MT/yr by 2024.</div></div>
+    </div>
+  </div>
+  <div class="derisk">
+    <div class="dr-title">China's energy derisking strategy</div>
+    <div class="dr-sub">The most comprehensive energy security programme of any nation by capital invested</div>
+    <div class="dr-grid">
+      <div class="dri"><div class="dri-icon">🛤️</div><div class="dri-name">Overland pipelines</div><div class="dri-val">ESPO, Central Asia, Myanmar — reduce Malacca dependency.</div></div>
+      <div class="dri"><div class="dri-icon">⚫</div><div class="dri-name">Domestic coal buffer</div><div class="dri-val">4,560 MT/yr domestic production. No import needed for baseload power.</div></div>
+      <div class="dri"><div class="dri-icon">☀️</div><div class="dri-name">Renewable superpower</div><div class="dri-val">1,600 GW solar+wind — largest in world. Adding ~300 GW/yr.</div></div>
+      <div class="dri"><div class="dri-icon">⚛️</div><div class="dri-name">Nuclear expansion</div><div class="dri-val">22 reactors under construction — more than rest of world combined.</div></div>
+      <div class="dri"><div class="dri-icon">🚗</div><div class="dri-name">EV transition</div><div class="dri-val">40% of new car sales electric (2024). Reduces oil import for transport.</div></div>
+      <div class="dri"><div class="dri-icon">🏭</div><div class="dri-name">Multi-spec LNG terminals</div><div class="dri-val">CNOOC/Sinopec terminals handle most global LNG specs. 50% domestic LPG.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ EUROPE ═══════════ -->
+<div class="cview" id="v-europe" style="--ac:var(--europe)">
+  <div class="banner">
+    <div><div class="b-flag">🇪🇺</div><div class="b-name" style="color:var(--europe)">Europe</div><p class="b-sub">450 million people · Post-2022 energy restructuring · Transitioning from Russian pipeline gas to global LNG · Seasonal storage cycle</p></div>
+    <div class="b-stats">
+      <div class="bst"><span class="bst-v" style="color:var(--europe)">90+</span><span class="bst-l">days oil reserve (IEA)</span></div>
+      <div class="bst"><span class="bst-v" style="color:var(--europe)">~90</span><span class="bst-l">days gas storage (full)</span></div>
+      <div class="bst"><span class="bst-v" style="color:var(--europe)">46%</span><span class="bst-l">LNG from USA</span></div>
+      <div class="bst"><span class="bst-v" style="color:var(--europe)">12%</span><span class="bst-l">Norway pipeline</span></div>
+    </div>
+  </div>
+  <div class="journey">
+    <div class="j-head">Journey · From multiple continents to your radiator and power socket</div>
+    <div class="pipeline">
+      <div class="pnode">
+        <div><div class="p-step">Step 1 · Origin (Post-2022)</div><div class="p-hed">A restructured supply portfolio</div><div class="p-body">Until 2021, ~40% of EU gas came via Russian pipelines (Nord Stream, Yamal-Europe, TurkStream). Following the 2022 disruption, Europe restructured its supply: <strong>US LNG now provides ~46%</strong> of EU LNG imports (from Sabine Pass, Corpus Christi, Freeport, Cove Point terminals). Norway provides ~12% via pipeline (Europipe II, Langeled). Qatar, Algeria and Nigeria provide LNG. This restructuring was completed in approximately 18 months — a historically fast energy system transformation.</div></div>
+        <div class="p-card"><div class="pc-lbl">EU gas sources 2024</div>
+          <div class="pc-row"><span class="pk">US LNG</span><span class="pv">~46% of LNG imports</span></div>
+          <div class="pc-row"><span class="pk">Norway pipeline</span><span class="pv">~12% of total gas</span></div>
+          <div class="pc-row"><span class="pk">Qatar LNG</span><span class="pv">~14% of LNG imports</span></div>
+          <div class="pc-row"><span class="pk">Algeria (pipeline + LNG)</span><span class="pv">~8%</span></div>
+          <div class="pc-row"><span class="pk">Nigeria LNG</span><span class="pv">~8%</span></div>
+        </div>
+      </div>
+      <div class="pnode">
+        <div><div class="p-step">Step 2 · LNG Terminals</div><div class="p-hed">Floating &amp; onshore regasification</div><div class="p-body">US LNG loaded at Gulf Coast terminals at −162°C arrives at European LNG terminals after ~10–14 days crossing the Atlantic. Europe built or commissioned <strong>~20 new LNG import terminals (mostly FSRUs)</strong> between 2022 and 2024 — including floating units at Wilhelmshaven (Germany), Brunsbüttel (Germany), Eemshaven (Netherlands). Regasified LNG enters the continental gas grid. Norway's pipeline gas enters via landfall at Easington (UK), St Fergus (UK), and Dornum/Emden (Germany).</div></div>
+        <div class="p-card"><div class="pc-lbl">Key European LNG terminals</div>
+          <div class="pc-row"><span class="pk">Zeebrugge (Belgium)</span><span class="pv">Largest — 9 BCM/yr</span></div>
+          <div class="pc-row"><span class="pk">Gate Terminal (Netherlands)</span><span class="pv">8 BCM/yr</span></div>
+          <div class="pc-row"><span class="pk">Fos Cavaou (France)</span><span class="pv">8.25 BCM/yr</span></div>
+          <div class="pc-row"><span class="pk">Wilhelmshaven (Germany)</span><span class="pv">FSRU — new 2023</span></div>
+          <div class="pc-row"><span class="pk">Panigaglia (Italy)</span><span class="pv">3.4 BCM/yr</span></div>
+        </div>
+      </div>
+      <div class="pnode">
+        <div><div class="p-step">Step 3 · Storage</div><div class="p-hed">The seasonal injection-withdrawal cycle</div><div class="p-body">Unlike oil (held in tanks or caverns year-round), gas storage in Europe follows a strict seasonal cycle. Gas is <strong>injected April–October</strong> to fill underground storage facilities (depleted gas fields, aquifer formations, salt caverns) to a target of ~85% capacity by November. It is <strong>withdrawn November–March</strong> to meet winter heating demand. Total EU storage capacity: ~1,100 TWh. Europe's storage level entering each winter determines its resilience — at 30% capacity in March 2026, the spring refill season is structurally important.</div></div>
+        <div class="p-card"><div class="pc-lbl">EU gas storage types</div>
+          <div class="pc-row"><span class="pk">Depleted gas fields</span><span class="pv">~75% of capacity</span></div>
+          <div class="pc-row"><span class="pk">Aquifer storage</span><span class="pv">~15% of capacity</span></div>
+          <div class="pc-row"><span class="pk">Salt caverns</span><span class="pv">~10% — fastest cycle</span></div>
+          <div class="pc-row"><span class="pk">Total EU capacity</span><span class="pv">~1,100 TWh</span></div>
+          <div class="pc-row"><span class="pk">Target fill by Nov</span><span class="pv">85%</span></div>
+        </div>
+      </div>
+      <div class="pnode">
+        <div><div class="p-step">Step 4 · Distribution</div><div class="p-hed">TSO networks → city gates → your home</div><div class="p-body">High-pressure transmission system operators (TSOs — Gasunie in Netherlands, GRTgaz in France, Open Grid Europe in Germany) transport gas at 40–80 bar across countries. At "city gates," pressure is reduced for local distribution networks. Residential connections in most EU countries deliver <strong>piped natural gas at 21–23 mbar</strong> directly to boilers and stoves. Gas-fired <strong>condensing boilers</strong> heat ~40% of European homes. The Wobbe Index of the delivered gas must match appliance specifications — the primary technical challenge in shifting gas sources.</div></div>
+        <div class="p-card"><div class="pc-lbl">End-use distribution</div>
+          <div class="pc-row"><span class="pk">Residential heating</span><span class="pv">35% of gas use</span></div>
+          <div class="pc-row"><span class="pk">Industrial process heat</span><span class="pv">25%</span></div>
+          <div class="pc-row"><span class="pk">Power generation</span><span class="pv">28%</span></div>
+          <div class="pc-row"><span class="pk">Petrochemicals</span><span class="pv">12%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tpanels">
+    <div class="tp">
+      <div class="tp-lbl"><span class="tp-num" data-n="A"></span>Geopolitical Interdependence</div>
+      <div class="tp-title">The legacy of pipeline dependency</div>
+      <div class="tp-body">Europe's post-war industrial expansion was built partly on <strong>cheap Soviet/Russian pipeline gas</strong> — a supply relationship spanning 50+ years. German industry (BASF, Thyssen, Bayer) designed processes specifically for Russian gas Wobbe index. This long-term engineering dependency meant that when supply disruption occurred in 2022, industrial recalibration required 12–18 months, not weeks. The episode illustrated how energy infrastructure creates geopolitical dependencies that outlast political relationships.
+      <div class="res-row"><span class="rl">Oil reserves</span><div class="rt"><div class="rf" style="width:100%"></div></div><span class="rv">90+ days</span></div>
+      <div class="res-row"><span class="rl">Gas storage</span><div class="rt"><div class="rf" style="width:100%"></div></div><span class="rv">~90 days (full)</span></div>
+      </div>
+    </div>
+    <div class="tp">
+      <div class="tp-lbl"><span class="tp-num" data-n="B"></span>Strategic Reserves &amp; Crisis Plans</div>
+      <div class="tp-title">IEA 90-day rule + gas storage regulation</div>
+      <div class="tp-body">All EU member states hold <strong>minimum 90 days of oil reserves</strong> as IEA members. Following 2021–22 gas shortages, the EU mandated minimum gas storage levels: <strong>80% by November 1</strong> each year (2022 regulation, later raised to 90%). This created a regulatory injection floor. The EU Gas Security of Supply Regulation also requires member states to maintain solidarity mechanisms — allowing gas to flow to households in neighbouring countries facing emergencies. Belgium (gas hub) and Germany (storage capacity) play central roles.</div>
+    </div>
+    <div class="tp">
+      <div class="tp-lbl"><span class="tp-num" data-n="C"></span>Case Study · 2022 Gas Restructuring</div>
+      <div class="tp-title">The fastest energy supply transformation in history</div>
+      <div class="tp-body"><div class="case-box"><div class="case-tag">Case Study</div><strong>2022–2024:</strong> EU reduced Russian gas from ~40% to ~8% of supply in 24 months. Mechanisms used: (1) Emergency LNG terminal construction — 20 new terminals in 2 years. (2) Demand reduction — EU consumed 15% less gas in 2022 vs 2021. (3) Supply diversification — US LNG grew from ~10% to ~46% of EU LNG imports. (4) Industrial recalibration — Wobbe index adjustment programmes. Cost: estimated €500B+ in total energy transition costs 2022–24. The transformation demonstrated that energy supply restructuring is technically feasible but economically significant.</div></div>
+    </div>
+  </div>
+  <div class="derisk">
+    <div class="dr-title">Europe's energy derisking strategy</div>
+    <div class="dr-sub">The largest peacetime energy system restructuring in history</div>
+    <div class="dr-grid">
+      <div class="dri"><div class="dri-icon">🏗️</div><div class="dri-name">20 new LNG terminals</div><div class="dri-val">Built 2022–2024 across Germany, Netherlands, Italy, Greece, Finland.</div></div>
+      <div class="dri"><div class="dri-icon">🌬️</div><div class="dri-name">Wind + solar buildout</div><div class="dri-val">EU added 56 GW wind, 56 GW solar in 2023 alone. REPowerEU target: 45% renewables by 2030.</div></div>
+      <div class="dri"><div class="dri-icon">🔋</div><div class="dri-name">Mandatory storage levels</div><div class="dri-val">EU regulation requires 90% gas storage fill by Nov 1 each year.</div></div>
+      <div class="dri"><div class="dri-icon">🏠</div><div class="dri-name">Heat pump transition</div><div class="dri-val">Sales tripled 2020–2023. Replaces gas boilers with electric heating.</div></div>
+      <div class="dri"><div class="dri-icon">🔗</div><div class="dri-name">Grid interconnectors</div><div class="dri-val">New Spain–France hydrogen/gas pipelines planned. Baltic grid synchronisation complete.</div></div>
+      <div class="dri"><div class="dri-icon">📉</div><div class="dri-name">Demand reduction</div><div class="dri-val">EU consumed 15% less gas in 2022 vs 2021 through industrial and residential efficiency.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ USA ═══════════ -->
+<div class="cview" id="v-usa" style="--ac:var(--usa)">
+  <div class="banner">
+    <div><div class="b-flag">🇺🇸</div><div class="b-name" style="color:var(--usa)">United States</div><p class="b-sub">335 million people · World's largest oil producer · World's largest LNG exporter · Net energy exporter since 2019 · Shale revolution changed everything</p></div>
+    <div class="b-stats">
+      <div class="bst"><span class="bst-v" style="color:var(--usa)">~700M</span><span class="bst-l">bbl SPR capacity</span></div>
+      <div class="bst"><span class="bst-v" style="color:var(--usa)">#1</span><span class="bst-l">oil producer globally</span></div>
+      <div class="bst"><span class="bst-v" style="color:var(--usa)">102MT</span><span class="bst-l">LNG exported/yr</span></div>
+      <div class="bst"><span class="bst-v" style="color:var(--usa)">NET+</span><span class="bst-l">energy exporter since 2019</span></div>
+    </div>
+  </div>
+  <div class="journey">
+    <div class="j-head">Journey · From Permian Basin to your gas stove and petrol station</div>
+    <div class="pipeline">
+      <div class="pnode">
+        <div><div class="p-step">Step 1 · Origin</div><div class="p-hed">Permian Basin · the shale revolution</div><div class="p-body">The US shale revolution — enabled by <strong>hydraulic fracturing (fracking)</strong> and horizontal drilling after 2008 — unlocked oil and gas from previously uneconomical tight rock formations. The <strong>Permian Basin</strong> (Texas/New Mexico) now produces ~6M bpd alone — more than any single OPEC country. The <strong>Marcellus Shale</strong> (Pennsylvania/West Virginia) produces more gas than any country except Russia. This domestic abundance transformed the USA from the world's largest oil importer (2005) to the world's largest producer (2018).</div></div>
+        <div class="p-card"><div class="pc-lbl">Key US production basins</div>
+          <div class="pc-row"><span class="pk">Permian Basin (TX/NM)</span><span class="pv">~6M bpd oil</span></div>
+          <div class="pc-row"><span class="pk">Eagle Ford (TX)</span><span class="pv">~1.2M bpd</span></div>
+          <div class="pc-row"><span class="pk">Bakken (ND)</span><span class="pv">~1.2M bpd</span></div>
+          <div class="pc-row"><span class="pk">Marcellus (PA/WV)</span><span class="pv">~35 BCF/day gas</span></div>
+          <div class="pc-row"><span class="pk">Total US production</span><span class="pv">13.3M bpd — World #1</span></div>
+        </div>
+      </div>
+      <div class="pnode">
+        <div><div class="p-step">Step 2 · Pipeline Network</div><div class="p-hed">2.6 million miles of pipeline</div><div class="p-body">The US operates <strong>2.6 million miles of energy pipeline</strong> — the world's largest network. Crude flows from the Permian via the Permian Highway Pipeline, Cactus II, and EPIC systems to Houston/Corpus Christi refineries. Natural gas flows from Marcellus via Transco (the world's largest gas pipeline system) to the US East Coast and Gulf Coast LNG export terminals. The <strong>Colonial Pipeline</strong> (refined products) carries 45% of East Coast fuel supply — its 2021 ransomware shutdown created fuel shortages along the entire US East Coast within 3 days, illustrating systemic pipeline dependency.</div></div>
+        <div class="p-card"><div class="pc-lbl">Key US pipelines</div>
+          <div class="pc-row"><span class="pk">Transco (gas)</span><span class="pv">World's largest — 1,800 miles</span></div>
+          <div class="pc-row"><span class="pk">Colonial Pipeline (products)</span><span class="pv">5,500 miles · 45% E.Coast fuel</span></div>
+          <div class="pc-row"><span class="pk">Keystone (crude)</span><span class="pv">Canada → US Gulf</span></div>
+          <div class="pc-row"><span class="pk">Permian Highway</span><span class="pv">Permian → Gulf Coast</span></div>
+        </div>
+      </div>
+      <div class="pnode">
+        <div><div class="p-step">Step 3 · Refining &amp; Export</div><div class="p-hed">Houston Ship Channel · the world's refining hub</div><div class="p-body">The <strong>Houston Ship Channel</strong> hosts the world's largest concentration of refining and petrochemical capacity. US refineries process ~18M bpd — converting shale light crude (WTI) into petrol, diesel, jet fuel, and petrochemical feedstocks. Simultaneously, Gulf Coast LNG export terminals (Sabine Pass, Corpus Christi, Freeport) liquefy natural gas to −162°C for export — making the US the world's <strong>#1 LNG exporter at 102 MT/yr</strong>. The US is simultaneously the world's largest energy producer, the world's largest energy consumer, and a major energy exporter.</div></div>
+        <div class="p-card"><div class="pc-lbl">US LNG export terminals</div>
+          <div class="pc-row"><span class="pk">Sabine Pass (Cheniere)</span><span class="pv">30 MT/yr — largest</span></div>
+          <div class="pc-row"><span class="pk">Corpus Christi (Cheniere)</span><span class="pv">15 MT/yr</span></div>
+          <div class="pc-row"><span class="pk">Freeport LNG</span><span class="pv">15 MT/yr</span></div>
+          <div class="pc-row"><span class="pk">Cameron LNG</span><span class="pv">12 MT/yr</span></div>
+          <div class="pc-row"><span class="pk">Cove Point (MD)</span><span class="pv">7 MT/yr</span></div>
+        </div>
+      </div>
+      <div class="pnode">
+        <div><div class="p-step">Step 4 · End Use</div><div class="p-hed">Car, furnace, power socket — the American energy model</div><div class="p-body">The average American uses <strong>3× more energy per capita</strong> than a European. Transport accounts for 28% of US energy use — predominantly petrol/diesel. Natural gas heats ~50% of American homes via direct pipeline connections. US homes and appliances are calibrated to <strong>propane-heavy LPG</strong> (80% propane) — distinct from the butane-rich spec used in Asia. US petrol stations draw from Colonial Pipeline and local refinery pipelines — a distribution infrastructure that has no equivalent in Asia, where LPG cylinders serve the same function as reticulated gas does in the USA.</div></div>
+        <div class="p-card"><div class="pc-lbl">US energy end-use</div>
+          <div class="pc-row"><span class="pk">Transport (petrol/diesel)</span><span class="pv">28% of energy</span></div>
+          <div class="pc-row"><span class="pk">Industrial</span><span class="pv">26%</span></div>
+          <div class="pc-row"><span class="pk">Residential (gas + electric)</span><span class="pv">21%</span></div>
+          <div class="pc-row"><span class="pk">Commercial</span><span class="pv">18%</span></div>
+          <div class="pc-row"><span class="pk">Electric power</span><span class="pv">~38% gas, 16% coal, 19% nuclear</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tpanels">
+    <div class="tp">
+      <div class="tp-lbl"><span class="tp-num" data-n="A"></span>Geopolitical Interdependence</div>
+      <div class="tp-title">From importer to exporter — the shale decade</div>
+      <div class="tp-body">In 2005, the US imported ~12M bpd of crude — making Middle East supply security a primary foreign policy concern. By 2019, the shale revolution had made the US a <strong>net energy exporter for the first time since 1952</strong>. This structural shift altered US geopolitical calculus: energy security no longer requires Gulf supply protection as a primary objective. The US still imports ~6M bpd (mostly heavy Canadian crude that US refineries are optimised for), but domestic production provides a structural buffer unavailable to any other major economy.
+      <div class="res-row"><span class="rl">SPR capacity</span><div class="rt"><div class="rf" style="width:100%"></div></div><span class="rv">~700M bbl</span></div>
+      <div class="res-row"><span class="rl">Commercial stocks</span><div class="rt"><div class="rf" style="width:80%"></div></div><span class="rv">~400M bbl</span></div>
+      </div>
+    </div>
+    <div class="tp">
+      <div class="tp-lbl"><span class="tp-num" data-n="B"></span>Strategic Reserves &amp; Crisis Plans</div>
+      <div class="tp-title">The Strategic Petroleum Reserve · salt caverns</div>
+      <div class="tp-body">The US <strong>Strategic Petroleum Reserve (SPR)</strong> stores crude oil in <strong>underground salt caverns</strong> along the Gulf Coast (Bryan Mound, Big Hill, West Hackberry, Bayou Choctaw) — total capacity ~714 million barrels, currently holding ~350–370M barrels following 2022 releases. The SPR can release up to 4.4M bpd for up to 90 days. As the IEA's largest reserve holder, the US coordinates emergency releases with member states. Domestic shale production also provides a rapid-response mechanism: US shale output can increase by ~500,000 bpd within 6 months of a price signal.</div>
+    </div>
+    <div class="tp">
+      <div class="tp-lbl"><span class="tp-num" data-n="C"></span>Case Study · 2021 Colonial Pipeline Attack</div>
+      <div class="tp-title">How ransomware created a fuel crisis in 3 days</div>
+      <div class="tp-body"><div class="case-box"><div class="case-tag">Case Study</div><strong>May 2021:</strong> DarkSide ransomware attacked Colonial Pipeline's billing systems, prompting a precautionary shutdown of the 5,500-mile pipeline carrying 45% of East Coast fuel supply. Within 72 hours, petrol stations across Georgia, Virginia, North Carolina and Florida reported shortages. Average US petrol price rose 6 cents/gallon within a week. The pipeline restarted after 6 days following a $4.4M ransom payment. The episode demonstrated that physical energy abundance does not eliminate distribution system vulnerability — and that digital infrastructure is now as critical as physical infrastructure.</div></div>
+    </div>
+  </div>
+  <div class="derisk">
+    <div class="dr-title">USA's energy derisking strategy</div>
+    <div class="dr-sub">Structural domestic abundance supplemented by reserve mechanisms and alliance coordination</div>
+    <div class="dr-grid">
+      <div class="dri"><div class="dri-icon">🧂</div><div class="dri-name">Salt cavern SPR</div><div class="dri-val">714M barrel capacity. Can release 4.4M bpd for 90 days.</div></div>
+      <div class="dri"><div class="dri-icon">⛽</div><div class="dri-name">Shale flexibility</div><div class="dri-val">Shale output can increase ~500K bpd within 6 months of price signal.</div></div>
+      <div class="dri"><div class="dri-icon">🔌</div><div class="dri-name">Grid modernisation</div><div class="dri-val">IRA (2022) allocated $369B for clean energy. EV grid, battery storage expansion.</div></div>
+      <div class="dri"><div class="dri-icon">🌊</div><div class="dri-name">LNG export leverage</div><div class="dri-val">102 MT/yr exports create energy diplomacy tool — allocating supply to allies.</div></div>
+      <div class="dri"><div class="dri-icon">🤝</div><div class="dri-name">IEA coordination</div><span class="dri-val">Coordinates emergency releases with 31 IEA member countries.</span></div>
+      <div class="dri"><div class="dri-icon">🇨🇦</div><div class="dri-name">Canada integration</div><div class="dri-val">Canadian oil sands (~4M bpd) feed US Gulf refineries — North American supply bloc.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PETROCHEMICAL DEPENDENCY PANEL -->
+<div class="petrodep">
+  <h2 class="pd-h">Oil is not just fuel — it is material</h2>
+  <p class="pd-sub">Approximately 16% of every barrel of crude oil processed globally does not become energy — it becomes <strong>petrochemicals</strong>: the molecular building blocks of plastics, fertilizers, textiles, medicines, cosmetics, and thousands of industrial materials. An energy disruption is simultaneously a materials disruption.</p>
+  <div class="pd-grid">
+    <div class="pdcard">
+      <div class="pdc-icon">🌾</div>
+      <div class="pdc-name">Fertilizers</div>
+      <div class="pdc-from">From: Natural Gas → Ammonia → Urea</div>
+      <div class="pdc-body">Natural gas is the feedstock for <strong>Haber-Bosch ammonia synthesis</strong> — the process that produces nitrogen fertilizer for ~50% of global food production. Methane reacts with steam (steam methane reforming) to produce hydrogen, which combines with atmospheric nitrogen to make ammonia (NH₃), then urea (CO(NH₂)₂). Approximately 1.8 tonnes of LNG is required per tonne of urea produced. India operates 33 urea plants; disruption to LNG supply directly reduces fertilizer availability.</div>
+      <div class="pdc-examples"><span class="pdc-ex">Urea fertilizer</span><span class="pdc-ex">Ammonium nitrate</span><span class="pdc-ex">DAP</span><span class="pdc-ex">Crop yield dependency</span></div>
+    </div>
+    <div class="pdcard">
+      <div class="pdc-icon">🧴</div>
+      <div class="pdc-name">Plastics &amp; Polymers</div>
+      <div class="pdc-from">From: Naphtha / Ethane → Ethylene → Polymers</div>
+      <div class="pdc-body"><strong>Naphtha</strong> (from crude oil distillation) and <strong>ethane</strong> (from gas processing) are cracked at high temperature (~850°C) into <strong>ethylene (C₂H₄)</strong> and propylene (C₃H₆) — the two most important petrochemical building blocks. Ethylene polymerises into polyethylene (PE) — the world's most produced plastic: bottles, bags, pipes, packaging film. Propylene makes polypropylene (PP) — used in automotive parts, packaging, textiles. Global production: ~200 MT of ethylene/yr.</div>
+      <div class="pdc-examples"><span class="pdc-ex">Polyethylene (PE)</span><span class="pdc-ex">Polypropylene (PP)</span><span class="pdc-ex">PVC pipes</span><span class="pdc-ex">Food packaging</span><span class="pdc-ex">Automotive parts</span></div>
+    </div>
+    <div class="pdcard">
+      <div class="pdc-icon">👕</div>
+      <div class="pdc-name">Synthetic Textiles</div>
+      <div class="pdc-from">From: Paraxylene → PTA → Polyester</div>
+      <div class="pdc-body"><strong>Paraxylene</strong> (from naphtha reforming) is oxidised into <strong>purified terephthalic acid (PTA)</strong>, which reacts with <strong>monoethylene glycol (MEG)</strong> (from ethylene) to produce <strong>polyester (PET)</strong> — the world's most produced synthetic fibre. ~60% of all clothing globally contains polyester. PET is also the material of drinks bottles. China is the world's largest PTA and MEG producer, making global synthetic textile supply dependent on Chinese petrochemical capacity — which is in turn dependent on crude oil and naphtha supply.</div>
+      <div class="pdc-examples"><span class="pdc-ex">Polyester clothing</span><span class="pdc-ex">PET bottles</span><span class="pdc-ex">Nylon</span><span class="pdc-ex">Acrylic fibres</span></div>
+    </div>
+    <div class="pdcard">
+      <div class="pdc-icon">💊</div>
+      <div class="pdc-name">Pharmaceuticals</div>
+      <div class="pdc-from">From: Benzene / Toluene / Propylene → Active ingredients</div>
+      <div class="pdc-body"><strong>Benzene, toluene and xylene (BTX)</strong> — produced from catalytic reforming of naphtha — are the starting materials for a large portion of pharmaceutical synthesis. Aspirin (salicylic acid) derives from benzene. Paracetamol from benzene via nitrobenzene. Propylene oxide (from propylene) makes polyurethanes used in medical devices. ~80% of active pharmaceutical ingredients (API) manufactured in India and China originate from petrochemical precursors. A crude oil supply disruption is therefore also a pharmaceutical supply chain event.</div>
+      <div class="pdc-examples"><span class="pdc-ex">Aspirin precursors</span><span class="pdc-ex">Paracetamol</span><span class="pdc-ex">Medical plastics</span><span class="pdc-ex">Solvents</span><span class="pdc-ex">API feedstocks</span></div>
+    </div>
+    <div class="pdcard">
+      <div class="pdc-icon">💄</div>
+      <div class="pdc-name">Cosmetics &amp; Personal Care</div>
+      <div class="pdc-from">From: Propylene → Propylene glycol / Surfactants</div>
+      <div class="pdc-body"><strong>Propylene glycol</strong> (from propylene oxide) is a moisturiser base used in ~70% of personal care products — creams, lotions, toothpaste, deodorants. <strong>Surfactants</strong> in shampoo and soap (SLS, SLES) are derived from ethylene oxide or petrochemical fatty alcohols. <strong>Paraffin wax</strong> (from crude oil refining) is used in lip balms, polishes, food coatings. <strong>Mineral oil</strong> (refined petroleum) is the base for many baby oils and skin creams. The cosmetics industry consumes an estimated 2–3 MT of petrochemical derivatives annually.</div>
+      <div class="pdc-examples"><span class="pdc-ex">Moisturiser base</span><span class="pdc-ex">Shampoo surfactants</span><span class="pdc-ex">Lip balm (paraffin)</span><span class="pdc-ex">Toothpaste</span><span class="pdc-ex">Deodorants</span></div>
+    </div>
+    <div class="pdcard">
+      <div class="pdc-icon">🏗️</div>
+      <div class="pdc-name">Construction &amp; Infrastructure</div>
+      <div class="pdc-from">From: Bitumen / Ethylene / Styrene → Materials</div>
+      <div class="pdc-body"><strong>Bitumen</strong> — the heaviest fraction from crude oil distillation — is the binder in asphalt for roads and roofing. ~100 MT of bitumen is consumed globally per year. <strong>PVC</strong> (polyvinyl chloride, from ethylene) makes water pipes, window frames, flooring and cable insulation. <strong>Polystyrene</strong> (from styrene, from benzene+ethylene) is the insulation in walls and packaging foam. <strong>Epoxy resins</strong> (from bisphenol A, from acetone+phenol) bond composites in wind turbine blades, aircraft and bridges. Modern infrastructure is structurally dependent on petrochemical materials.</div>
+      <div class="pdc-examples"><span class="pdc-ex">Asphalt (bitumen)</span><span class="pdc-ex">PVC pipes/windows</span><span class="pdc-ex">Insulation foam</span><span class="pdc-ex">Epoxy composites</span><span class="pdc-ex">Cable insulation</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- GLOBAL COMPARISON TABLE -->
+<div class="gcompare">
+  <h2 class="gc-h">How the five perspectives compare</h2>
+  <p class="gc-sub">Energy security is not a single dimension. It spans import dependency, reserve depth, infrastructure flexibility, supply diversity, and the speed at which a disruption translates into everyday impact.</p>
+  <table class="ctable">
+    <thead>
+      <tr>
+        <th>Country</th>
+        <th>Import dependency</th>
+        <th>Oil reserve</th>
+        <th>LNG storage</th>
+        <th>Supply diversity</th>
+        <th>Infrastructure flex</th>
+        <th>Overall resilience</th>
+        <th class="tm">Key structural feature</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><div class="cc"><span class="cf">🇺🇸</span>USA</div></td>
+        <td>Net exporter · low</td>
+        <td>~700M bbl SPR</td>
+        <td>N/A — exporter</td>
+        <td><span class="sp sp-h">Highest</span></td>
+        <td><span class="sp sp-h">Highest</span></td>
+        <td><span class="sp sp-h">Highest</span></td>
+        <td class="tm">Domestic shale abundance; net exporter since 2019</td>
+      </tr>
+      <tr>
+        <td><div class="cc"><span class="cf">🇪🇺</span>Europe</div></td>
+        <td>High — ~60% imported</td>
+        <td>90+ days (IEA)</td>
+        <td>~90 days (full)</td>
+        <td><span class="sp sp-m">Medium</span></td>
+        <td><span class="sp sp-m">Medium</span></td>
+        <td><span class="sp sp-m">Medium</span></td>
+        <td class="tm">Largest gas storage system globally; seasonal buffer</td>
+      </tr>
+      <tr>
+        <td><div class="cc"><span class="cf">🇨🇳</span>China</div></td>
+        <td>Medium — domestic coal buffers</td>
+        <td>~108 days</td>
+        <td>14–21 days</td>
+        <td><span class="sp sp-h">High</span></td>
+        <td><span class="sp sp-h">High</span></td>
+        <td><span class="sp sp-h">High</span></td>
+        <td class="tm">Domestic coal base provides structural independence for power</td>
+      </tr>
+      <tr>
+        <td><div class="cc"><span class="cf">🇮🇳</span>India</div></td>
+        <td>High — ~60% energy imported</td>
+        <td>74 days</td>
+        <td>5–7 days</td>
+        <td><span class="sp sp-m">Medium</span></td>
+        <td><span class="sp sp-m">Medium</span></td>
+        <td><span class="sp sp-m">Medium</span></td>
+        <td class="tm">Multi-grade refinery flexibility; growing renewable base</td>
+      </tr>
+      <tr>
+        <td><div class="cc"><span class="cf">🇯🇵</span>Japan</div></td>
+        <td>Highest — 95% imported</td>
+        <td>~150 days</td>
+        <td>7–10 days</td>
+        <td><span class="sp sp-m">Medium</span></td>
+        <td><span class="sp sp-h">High</span></td>
+        <td><span class="sp sp-l">Low–Med</span></td>
+        <td class="tm">Largest oil reserves ratio; but zero domestic fossil fuel production</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- INTERDEPENDENCE TIMELINE -->
+<div class="tl-section">
+  <h2 class="tl-h">How the world grew together on fossil fuels</h2>
+  <p class="tl-sub">The global energy system was not designed — it evolved through decades of infrastructure investment, geopolitical relationships, and economic interdependence. Each node added to the network increased both collective prosperity and collective vulnerability.</p>
+  <div class="tline">
+    <div class="tlitem" style="--tl-color:#f97316">
+      <div class="tlyear" style="color:#f97316">1960</div>
+      <div><div class="tlevent">OPEC founded · supply coordination begins</div><div class="tldetail">12 nations controlling 80% of world oil reserves coordinate production for the first time. The modern concept of oil as a geopolitical instrument emerges. Saudi Aramco, Kuwait Oil Company, Iraq Petroleum Company align pricing.</div></div>
+    </div>
+    <div class="tlitem" style="--tl-color:#ef4444">
+      <div class="tlyear" style="color:#ef4444">1973</div>
+      <div><div class="tlevent">Arab oil embargo · first supply shock</div><div class="tldetail">OAPEC embargo against nations supporting Israel in Yom Kippur War. Oil price quadrupled in 3 months ($3 → $12/barrel). US introduced 55mph speed limits, daylight saving, Strategic Petroleum Reserve legislation. First demonstration that energy supply is a geopolitical instrument.</div></div>
+    </div>
+    <div class="tlitem" style="--tl-color:#3b82f6">
+      <div class="tlyear" style="color:#3b82f6">1980s</div>
+      <div><div class="tlevent">Soviet gas pipelines to Europe · the interdependence model</div><div class="tldetail">West Germany signs long-term gas supply agreements with the USSR — supplying technology and finance in exchange for gas. The Urengoy–Pomary–Uzhhorod pipeline delivers Soviet gas to Western Europe from 1984. Reagan administration opposes the deal; Germany proceeds. The interdependence model: economic ties reducing conflict risk. Creates a 40-year dependency.</div></div>
+    </div>
+    <div class="tlitem" style="--tl-color:#22c55e">
+      <div class="tlyear" style="color:#22c55e">1996</div>
+      <div><div class="tlevent">Qatar LNG · the global LNG market begins</div><div class="tldetail">Qatargas Train 1 begins production at Ras Laffan — the first Qatari LNG export. Japan is the primary customer. Within 20 years, Qatar's North Field becomes the world's largest gas field in production, supplying 20% of global LNG trade and reshaping energy security calculations across Europe, Asia and South Asia.</div></div>
+    </div>
+    <div class="tlitem" style="--tl-color:#a855f7">
+      <div class="tlyear" style="color:#a855f7">2009</div>
+      <div><div class="tlevent">US shale revolution · the global energy order shifts</div><div class="tldetail">Hydraulic fracturing and horizontal drilling unlock the Marcellus Shale. US gas production increases 70% in 5 years, collapsing domestic gas prices. By 2016 the first US LNG is exported. By 2023, the US becomes the world's largest LNG exporter at 102 MT/yr — transforming from price-taker to market-maker in global energy.</div></div>
+    </div>
+    <div class="tlitem" style="--tl-color:#06b6d4">
+      <div class="tlyear" style="color:#06b6d4">2011</div>
+      <div><div class="tlevent">Fukushima · LNG demand shock</div><div class="tldetail">Japan shuts 54 nuclear reactors following the Fukushima accident. LNG imports jump from 70 to 88 MT/yr within 18 months. Global LNG spot prices rise 40%. Japan builds 30 receiving terminals to absorb supply. The episode demonstrates how a single country's domestic event can move global energy markets — and how quickly infrastructure can be deployed when needed.</div></div>
+    </div>
+    <div class="tlitem" style="--tl-color:#f59e0b">
+      <div class="tlyear" style="color:#f59e0b">2022</div>
+      <div><div class="tlevent">European gas restructuring · the fastest supply shift in history</div><div class="tldetail">EU reduces Russian gas from 40% to 8% of supply within 24 months. 20 new LNG terminals built. US LNG grows from 10% to 46% of EU LNG imports. EU gas consumption falls 15%. The episode demonstrates that energy supply systems — once thought structurally fixed — can be transformed in months when sufficient economic and political will exists. Cost: estimated €500B+ in transition expenditure.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div>
+    <div class="ft">Data Sources</div>
+    <p>IEA World Energy Outlook 2024 · Energy Institute Statistical Review 2024 · IGU World LNG Report 2024 · EIA International Energy Statistics · IEA Gas Market Report Q1 2025 · World LPG Association 2024 · PPAC India · JOGMEC Japan · Eurogas 2024</p>
+  </div>
+  <div>
+    <div class="ft">Series</div>
+    <div class="fseries">
+      <div class="fsi"><span class="fnum">I</span><span class="fsn">Energy Origins &amp; Production</span></div>
+      <div class="fsi"><span class="fnum">II</span><span class="fsn">Dependency Matrix</span></div>
+      <div class="fsi"><span class="fnum">III</span><span class="fsn">Gas Composition &amp; Consumption</span></div>
+      <div class="fsi"><span class="fnum">IV</span><span class="fsn cur">Distribution &amp; Last Mile ← here</span></div>
+      <div class="fsi"><span class="fnum">V</span><span class="fsn">Sankey Bottleneck (coming)</span></div>
+    </div>
+  </div>
+  <div>
+    <div class="ft">Editorial Standard</div>
+    <p>All content is factual and source-cited. No political positions are expressed. Vulnerability assessments describe engineering and logistics constraints only, not political outcomes.</p>
+  </div>
+</div>
+
+<script>
+function show(c, btn) {
+  document.querySelectorAll('.cview').forEach(v => v.classList.remove('on'));
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('on'));
+  document.getElementById('v-'+c).classList.add('on');
+  if (btn) btn.classList.add('on');
+  else {
+    document.querySelectorAll('.pill').forEach(p => {
+      if (p.dataset.c === c) p.classList.add('on');
+    });
+  }
+  document.getElementById('v-'+c).scrollIntoView({behavior:'smooth', block:'start'});
+}
+</script>
+</body>
+</html>

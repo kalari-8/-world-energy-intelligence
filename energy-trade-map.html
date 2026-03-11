@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Energy Trade Flow Map 2024</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --bg: #060810;
+  --panel: #0d1117;
+  --border: #1e2530;
+  --oil: #f97316;
+  --lng: #14b8a6;
+  --lpg: #a855f7;
+  --war: #ef4444;
+  --white: #e8eaf0;
+  --muted: #6b7280;
+}
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'Space Grotesk', sans-serif;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* HEADER */
+.header {
+  padding: 12px 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  z-index: 100;
+}
+.header-left h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  font-weight: 700;
+}
+.header-left p { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.legend {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+}
+.legend-item:hover { border-color: var(--border); }
+.legend-item.active { border-color: currentColor; }
+.legend-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+}
+.legend-line {
+  width: 24px; height: 3px;
+  border-radius: 2px;
+}
+
+/* CONTROLS */
+.controls {
+  padding: 8px 20px;
+  background: rgba(13,17,23,0.8);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.btn {
+  padding: 5px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--white);
+  font-size: 11px;
+  font-family: 'Space Grotesk', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 500;
+}
+.btn:hover { background: rgba(255,255,255,0.05); }
+.btn.active { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.4); }
+.btn.oil-btn.active { background: rgba(249,115,22,0.2); border-color: #f97316; color: #f97316; }
+.btn.lng-btn.active { background: rgba(20,184,166,0.2); border-color: #14b8a6; color: #14b8a6; }
+.btn.lpg-btn.active { background: rgba(168,85,247,0.2); border-color: #a855f7; color: #a855f7; }
+.btn.war-btn.active { background: rgba(239,68,68,0.2); border-color: #ef4444; color: #ef4444; }
+.divider-v { width: 1px; height: 20px; background: var(--border); }
+.data-badge {
+  font-size: 10px;
+  color: var(--muted);
+  margin-left: auto;
+}
+
+/* MAP */
+.map-container {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+svg#world-map {
+  width: 100%;
+  height: 100%;
+}
+
+/* COUNTRIES */
+.country {
+  fill: #1a2035;
+  stroke: #2a3045;
+  stroke-width: 0.5;
+  transition: fill 0.3s;
+  cursor: pointer;
+}
+.country:hover { fill: #253050; }
+.country.exporter-oil { fill: #2a1a0a; }
+.country.exporter-lng { fill: #0a2020; }
+.country.importer-major { fill: #0a1520; }
+.country.war-zone { fill: #2a0a0a; }
+.country.highlighted { fill: #304060; }
+
+/* FLOW LINES */
+.flow-line {
+  fill: none;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.flow-line.visible { opacity: 1; }
+.flow-line.oil { stroke: #f97316; }
+.flow-line.lng { stroke: #14b8a6; }
+.flow-line.lpg { stroke: #a855f7; }
+.flow-line.war { stroke: #ef4444; stroke-dasharray: 6,4; }
+
+/* ANIMATED DOTS */
+@keyframes flowDot {
+  0% { opacity: 0; offset-distance: 0%; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { opacity: 0; offset-distance: 100%; }
+}
+.flow-dot {
+  r: 3;
+  opacity: 0;
+}
+
+/* NODE CIRCLES */
+.node-circle {
+  stroke-width: 2;
+  cursor: pointer;
+  transition: r 0.2s;
+}
+.node-circle:hover { r: 12; }
+.node-label {
+  font-size: 9px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  pointer-events: none;
+  text-anchor: middle;
+}
+
+/* TOOLTIP */
+.tooltip {
+  position: absolute;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 12px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+  max-width: 260px;
+  z-index: 1000;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+.tooltip.visible { opacity: 1; }
+.tooltip-title {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 4px;
+  font-size: 11px;
+}
+.tooltip-label { color: var(--muted); }
+.tooltip-val { font-weight: 600; }
+.tooltip-divider { height: 1px; background: var(--border); margin: 6px 0; }
+.tooltip-note { font-size: 10px; color: var(--muted); line-height: 1.5; margin-top: 4px; }
+
+/* WAR ZONE OVERLAY */
+.war-pulse {
+  animation: warPulse 2s infinite;
+}
+@keyframes warPulse {
+  0%,100% { opacity: 0.6; r: 8; }
+  50% { opacity: 1; r: 14; }
+}
+
+/* STATS BAR */
+.stats-bar {
+  padding: 8px 20px;
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+.stat-item { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+.stat-val { font-size: 16px; font-weight: 700; }
+.stat-label { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+.stat-divider { width: 1px; height: 30px; background: var(--border); }
+
+/* FLOW ANIMATIONS */
+@keyframes dash {
+  to { stroke-dashoffset: -20; }
+}
+.flow-animated {
+  animation: dash 1.5s linear infinite;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <h1>🌍 Global Energy Trade Flows</h1>
+    <p>Crude Oil · LNG · LPG logistics — 2024 data · Click any node for details</p>
+  </div>
+  <div class="legend">
+    <div class="legend-item" style="color:#f97316">
+      <div class="legend-line" style="background:#f97316"></div>
+      Crude Oil
+    </div>
+    <div class="legend-item" style="color:#14b8a6">
+      <div class="legend-line" style="background:#14b8a6"></div>
+      LNG
+    </div>
+    <div class="legend-item" style="color:#a855f7">
+      <div class="legend-line" style="background:#a855f7"></div>
+      LPG
+    </div>
+    <div class="legend-item" style="color:#ef4444">
+      <div class="legend-line" style="background:#ef4444; background: repeating-linear-gradient(90deg,#ef4444 0,#ef4444 6px,transparent 6px,transparent 10px)"></div>
+      War Zone
+    </div>
+  </div>
+</div>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <span style="font-size:11px;color:var(--muted);font-weight:600">SHOW:</span>
+  <button class="btn oil-btn active" onclick="toggleLayer('oil',this)">🛢️ Crude Oil Flows</button>
+  <button class="btn lng-btn active" onclick="toggleLayer('lng',this)">🧊 LNG Flows</button>
+  <button class="btn lpg-btn active" onclick="toggleLayer('lpg',this)">🔵 LPG Flows</button>
+  <div class="divider-v"></div>
+  <button class="btn war-btn active" onclick="toggleLayer('war',this)">⚔️ War Disruption</button>
+  <button class="btn" onclick="toggleLayer('all',this)">Show All</button>
+  <button class="btn" onclick="resetView()">Reset View</button>
+  <span class="data-badge">Sources: IEA · IGU · Energy Institute · EIA · 2024 Data</span>
+</div>
+
+<!-- MAP -->
+<div class="map-container">
+<svg id="world-map" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <!-- Glow filters -->
+    <filter id="glow-oil">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+    <filter id="glow-lng">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+    <filter id="glow-war">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+
+    <!-- Arrow markers -->
+    <marker id="arrow-oil" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L6,3 z" fill="#f97316" opacity="0.8"/>
+    </marker>
+    <marker id="arrow-lng" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L6,3 z" fill="#14b8a6" opacity="0.8"/>
+    </marker>
+    <marker id="arrow-lpg" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L6,3 z" fill="#a855f7" opacity="0.8"/>
+    </marker>
+
+    <!-- Background gradient -->
+    <radialGradient id="ocean-grad" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#060d1a"/>
+      <stop offset="100%" stop-color="#020608"/>
+    </radialGradient>
+
+    <!-- Hormuz highlight -->
+    <radialGradient id="hormuz-grad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ef4444" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- OCEAN BACKGROUND -->
+  <rect width="1000" height="500" fill="url(#ocean-grad)"/>
+
+  <!-- SIMPLIFIED WORLD MAP - Key regions as polygons -->
+  <!-- North America -->
+  <path class="country" d="M 80,60 L 240,60 L 260,80 L 270,120 L 250,160 L 220,180 L 200,200 L 160,210 L 120,190 L 90,170 L 70,140 L 65,100 Z" />
+  <!-- Mexico/Central America -->
+  <path class="country" d="M 160,210 L 200,200 L 210,220 L 200,240 L 180,245 L 160,235 Z"/>
+  <!-- Caribbean -->
+  <rect class="country" x="200" y="215" width="30" height="15" rx="2"/>
+  <!-- South America -->
+  <path class="country" d="M 175,255 L 240,245 L 265,270 L 270,320 L 255,370 L 235,400 L 210,410 L 185,395 L 165,360 L 158,310 L 160,270 Z"/>
+  <!-- Europe -->
+  <path class="country" d="M 430,55 L 510,50 L 530,70 L 525,95 L 510,110 L 490,115 L 460,110 L 440,95 L 425,75 Z"/>
+  <!-- Scandinavia -->
+  <path class="country" d="M 470,30 L 510,25 L 515,50 L 490,55 L 465,50 Z"/>
+  <!-- UK -->
+  <path class="country" d="M 420,55 L 435,50 L 440,65 L 428,70 Z"/>
+  <!-- North Africa -->
+  <path class="country" d="M 415,155 L 580,150 L 590,175 L 595,210 L 580,230 L 420,230 L 410,210 L 405,180 Z"/>
+  <!-- West Africa -->
+  <path class="country" d="M 400,230 L 490,230 L 505,260 L 495,300 L 470,320 L 440,315 L 415,290 L 395,260 Z"/>
+  <!-- East Africa -->
+  <path class="country" d="M 540,230 L 590,225 L 600,270 L 590,320 L 570,350 L 545,340 L 535,300 L 530,260 Z"/>
+  <!-- Southern Africa -->
+  <path class="country" d="M 460,320 L 550,315 L 560,355 L 545,395 L 510,410 L 480,405 L 455,375 L 450,345 Z"/>
+  <!-- Middle East / Gulf -->
+  <path class="country exporter-oil" d="M 570,155 L 650,148 L 670,160 L 675,185 L 665,205 L 640,215 L 610,210 L 585,195 L 568,175 Z"/>
+  <!-- Iran -->
+  <path class="country war-zone" id="iran-country" d="M 630,140 L 695,135 L 715,150 L 720,175 L 710,195 L 685,205 L 660,205 L 640,195 L 628,175 Z"/>
+  <!-- Turkey -->
+  <path class="country" d="M 550,130 L 625,125 L 635,140 L 625,152 L 560,155 L 545,143 Z"/>
+  <!-- Central Asia -->
+  <path class="country" d="M 660,100 L 750,95 L 770,115 L 765,140 L 740,150 L 700,148 L 670,135 L 655,118 Z"/>
+  <!-- Russia -->
+  <path class="country exporter-oil" d="M 510,20 L 850,15 L 870,40 L 865,75 L 840,90 L 780,95 L 720,90 L 660,95 L 600,85 L 550,75 L 515,60 L 505,40 Z"/>
+  <!-- South Asia - India -->
+  <path class="country importer-major" id="india-country" d="M 690,175 L 740,170 L 760,185 L 765,220 L 755,260 L 735,285 L 710,290 L 690,270 L 680,235 L 678,200 Z"/>
+  <!-- Pakistan -->
+  <path class="country" d="M 660,165 L 695,160 L 700,180 L 695,205 L 670,208 L 648,198 L 642,175 Z"/>
+  <!-- Southeast Asia -->
+  <path class="country" d="M 770,190 L 840,185 L 860,205 L 855,235 L 830,250 L 800,248 L 775,230 L 763,210 Z"/>
+  <!-- Indonesia/Malaysia -->
+  <path class="country" d="M 790,255 L 870,245 L 890,260 L 885,280 L 855,285 L 800,278 Z"/>
+  <!-- China -->
+  <path class="country importer-major" id="china-country" d="M 740,85 L 860,80 L 890,100 L 895,135 L 880,165 L 850,180 L 800,185 L 755,175 L 730,155 L 725,125 L 730,100 Z"/>
+  <!-- Japan -->
+  <path class="country importer-major" id="japan-country" d="M 890,100 L 920,95 L 930,115 L 920,135 L 900,138 L 885,120 Z"/>
+  <!-- South Korea -->
+  <path class="country importer-major" d="M 870,118 L 890,113 L 895,128 L 878,133 Z"/>
+  <!-- Australia -->
+  <path class="country" d="M 810,300 L 920,295 L 950,320 L 955,365 L 940,400 L 900,415 L 855,410 L 820,390 L 800,355 L 795,320 Z"/>
+  <!-- Qatar - small but important -->
+  <path class="country exporter-lng" id="qatar-country" d="M 639,188 L 648,184 L 653,191 L 648,198 L 638,196 Z"/>
+
+  <!-- STRAIT OF HORMUZ - War zone marker -->
+  <ellipse cx="655" cy="200" rx="22" ry="10" fill="url(#hormuz-grad)" class="war-layer"/>
+  <text x="655" y="216" text-anchor="middle" font-size="7" fill="#ef4444" class="war-layer" font-family="Space Grotesk">HORMUZ BLOCKED</text>
+
+  <!-- ============================================ -->
+  <!-- CRUDE OIL FLOW LINES -->
+  <!-- ============================================ -->
+  <!-- Saudi/Gulf → China -->
+  <path class="flow-line oil visible" id="oil-gulf-china"
+    d="M 620,185 Q 700,160 740,130 Q 780,105 860,120"
+    stroke-width="3" stroke-dasharray="8,4" marker-end="url(#arrow-oil)"
+    filter="url(#glow-oil)"/>
+  <!-- Saudi/Gulf → India -->
+  <path class="flow-line oil visible" id="oil-gulf-india"
+    d="M 615,195 Q 650,210 680,220"
+    stroke-width="2.5" stroke-dasharray="8,4" marker-end="url(#arrow-oil)"/>
+  <!-- Saudi/Gulf → Europe -->
+  <path class="flow-line oil visible" id="oil-gulf-europe"
+    d="M 600,170 Q 560,150 490,100"
+    stroke-width="2" stroke-dasharray="8,4" marker-end="url(#arrow-oil)"/>
+  <!-- Saudi/Gulf → USA -->
+  <path class="flow-line oil visible" id="oil-gulf-usa"
+    d="M 595,178 Q 500,160 380,140 Q 300,130 200,140"
+    stroke-width="1.5" stroke-dasharray="8,4" marker-end="url(#arrow-oil)"/>
+  <!-- Russia → China -->
+  <path class="flow-line oil visible" id="oil-russia-china"
+    d="M 780,55 Q 800,70 820,90 Q 840,105 862,125"
+    stroke-width="3" stroke-dasharray="8,4" marker-end="url(#arrow-oil)"/>
+  <!-- Russia → India -->
+  <path class="flow-line oil visible" id="oil-russia-india"
+    d="M 720,75 Q 720,120 710,150 Q 705,165 700,180"
+    stroke-width="2.5" stroke-dasharray="8,4" marker-end="url(#arrow-oil)"/>
+  <!-- Russia → Europe -->
+  <path class="flow-line oil visible" id="oil-russia-europe"
+    d="M 620,60 Q 580,55 530,62 Q 500,68 485,80"
+    stroke-width="2" stroke-dasharray="8,4" stroke="#f97316" marker-end="url(#arrow-oil)" opacity="0.4"/>
+  <!-- US → Europe (LTO) -->
+  <path class="flow-line oil visible" id="oil-us-europe"
+    d="M 165,135 Q 280,100 380,90 Q 420,80 445,78"
+    stroke-width="2" stroke-dasharray="8,4" marker-end="url(#arrow-oil)"/>
+  <!-- West Africa → Europe -->
+  <path class="flow-line oil visible" id="oil-africa-europe"
+    d="M 450,270 Q 430,230 435,180 Q 438,145 450,115"
+    stroke-width="1.5" stroke-dasharray="8,4" marker-end="url(#arrow-oil)"/>
+  <!-- West Africa → China -->
+  <path class="flow-line oil visible" id="oil-africa-china"
+    d="M 470,275 Q 550,260 640,240 Q 720,220 800,175"
+    stroke-width="1.5" stroke-dasharray="8,4" marker-end="url(#arrow-oil)"/>
+
+  <!-- ============================================ -->
+  <!-- LNG FLOW LINES -->
+  <!-- ============================================ -->
+  <!-- Qatar → Europe -->
+  <path class="flow-line lng visible" id="lng-qatar-europe"
+    d="M 642,188 Q 580,170 530,145 Q 490,125 475,105"
+    stroke-width="2.5" stroke-dasharray="6,3" marker-end="url(#arrow-lng)"
+    filter="url(#glow-lng)"/>
+  <!-- Qatar → India -->
+  <path class="flow-line lng visible" id="lng-qatar-india"
+    d="M 648,193 Q 670,200 690,210"
+    stroke-width="2.5" stroke-dasharray="6,3" marker-end="url(#arrow-lng)"/>
+  <!-- Qatar → China -->
+  <path class="flow-line lng visible" id="lng-qatar-china"
+    d="M 650,185 Q 700,165 750,150 Q 800,138 845,140"
+    stroke-width="2.5" stroke-dasharray="6,3" marker-end="url(#arrow-lng)"/>
+  <!-- Qatar → Japan/Korea -->
+  <path class="flow-line lng visible" id="lng-qatar-japan"
+    d="M 653,185 Q 720,155 790,130 Q 850,108 900,110"
+    stroke-width="2" stroke-dasharray="6,3" marker-end="url(#arrow-lng)"/>
+  <!-- USA → Europe -->
+  <path class="flow-line lng visible" id="lng-us-europe"
+    d="M 155,130 Q 260,95 360,85 Q 400,80 438,80"
+    stroke-width="3" stroke-dasharray="6,3" marker-end="url(#arrow-lng)"
+    filter="url(#glow-lng)"/>
+  <!-- USA → Asia -->
+  <path class="flow-line lng visible" id="lng-us-asia"
+    d="M 120,165 Q 80,250 100,350 Q 200,430 400,430 Q 600,430 750,380 Q 850,340 890,270 Q 905,240 905,200"
+    stroke-width="1.5" stroke-dasharray="6,3" marker-end="url(#arrow-lng)" opacity="0.6"/>
+  <!-- Australia → Japan -->
+  <path class="flow-line lng visible" id="lng-aus-japan"
+    d="M 900,330 Q 920,270 915,220 Q 912,190 908,150"
+    stroke-width="2.5" stroke-dasharray="6,3" marker-end="url(#arrow-lng)"/>
+  <!-- Australia → China -->
+  <path class="flow-line lng visible" id="lng-aus-china"
+    d="M 880,305 Q 885,260 875,200 Q 868,170 862,150"
+    stroke-width="2.5" stroke-dasharray="6,3" marker-end="url(#arrow-lng)"/>
+  <!-- Australia → India -->
+  <path class="flow-line lng visible" id="lng-aus-india"
+    d="M 820,295 Q 790,275 760,255 Q 740,240 730,220"
+    stroke-width="1.5" stroke-dasharray="6,3" marker-end="url(#arrow-lng)" opacity="0.7"/>
+  <!-- Norway → Europe (pipeline) -->
+  <path class="flow-line lng visible" id="lng-norway-europe"
+    d="M 490,38 Q 488,55 484,72"
+    stroke-width="3" stroke-dasharray="none" marker-end="url(#arrow-lng)" opacity="0.8"/>
+
+  <!-- ============================================ -->
+  <!-- LPG FLOW LINES -->
+  <!-- ============================================ -->
+  <!-- Gulf → India (LPG) -->
+  <path class="flow-line lpg visible" id="lpg-gulf-india"
+    d="M 618,192 Q 645,205 675,218"
+    stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrow-lpg)"/>
+  <!-- Gulf → Japan (LPG) -->
+  <path class="flow-line lpg visible" id="lpg-gulf-japan"
+    d="M 648,180 Q 730,150 810,125 Q 860,110 898,115"
+    stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-lpg)"/>
+  <!-- USA → Japan (LPG) -->
+  <path class="flow-line lpg visible" id="lpg-us-japan"
+    d="M 100,145 Q 50,200 55,290 Q 100,380 300,420 Q 600,450 800,380 Q 870,340 900,280 Q 912,250 910,200"
+    stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-lpg)" opacity="0.6"/>
+  <!-- USA → India (LPG - new contract) -->
+  <path class="flow-line lpg visible" id="lpg-us-india"
+    d="M 130,155 Q 100,240 120,320 Q 200,420 380,440 Q 550,450 650,380 Q 690,340 705,290"
+    stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-lpg)" opacity="0.5"/>
+
+  <!-- ============================================ -->
+  <!-- WAR DISRUPTION INDICATORS -->
+  <!-- ============================================ -->
+  <!-- Hormuz blockage X marker -->
+  <g class="war-layer" id="hormuz-marker">
+    <line x1="638" y1="194" x2="672" y2="206" stroke="#ef4444" stroke-width="3"/>
+    <line x1="672" y1="194" x2="638" y2="206" stroke="#ef4444" stroke-width="3"/>
+    <circle cx="655" cy="200" r="14" fill="none" stroke="#ef4444" stroke-width="2" class="war-pulse" filter="url(#glow-war)"/>
+  </g>
+
+  <!-- Disrupted routes X overlay -->
+  <!-- Qatar → Europe disrupted -->
+  <path class="flow-line war visible war-layer" id="war-qatar-disrupted"
+    d="M 642,188 Q 580,170 530,145 Q 490,125 475,105"
+    stroke-width="2" opacity="0.7"/>
+
+  <!-- ============================================ -->
+  <!-- NODE CIRCLES (Key locations) -->
+  <!-- ============================================ -->
+  <!-- EXPORTERS -->
+  <!-- Saudi Arabia -->
+  <g class="node" id="node-saudi" style="cursor:pointer" onclick="showTooltip(event,'saudi')">
+    <circle cx="602" cy="188" r="9" class="node-circle" fill="#f97316" stroke="#fff" fill-opacity="0.85"/>
+    <text x="602" y="203" class="node-label" fill="#f97316">SAUDI</text>
+  </g>
+  <!-- UAE/Gulf -->
+  <g class="node" id="node-uae" style="cursor:pointer" onclick="showTooltip(event,'uae')">
+    <circle cx="638" cy="200" r="7" class="node-circle" fill="#f97316" stroke="#fff" fill-opacity="0.85"/>
+    <text x="638" y="213" class="node-label" fill="#f97316">UAE</text>
+  </g>
+  <!-- Qatar -->
+  <g class="node" id="node-qatar" style="cursor:pointer" onclick="showTooltip(event,'qatar')">
+    <circle cx="645" cy="192" r="8" class="node-circle" fill="#14b8a6" stroke="#fff" fill-opacity="0.9"/>
+    <text x="645" y="182" class="node-label" fill="#14b8a6">QATAR</text>
+  </g>
+  <!-- Iran -->
+  <g class="node" id="node-iran" style="cursor:pointer" onclick="showTooltip(event,'iran')">
+    <circle cx="672" cy="170" r="9" class="node-circle" fill="#ef4444" stroke="#fff" fill-opacity="0.85"/>
+    <text x="672" y="160" class="node-label" fill="#ef4444">IRAN ⚔️</text>
+  </g>
+  <!-- Russia -->
+  <g class="node" id="node-russia" style="cursor:pointer" onclick="showTooltip(event,'russia')">
+    <circle cx="690" cy="52" r="10" class="node-circle" fill="#f97316" stroke="#fff" fill-opacity="0.8"/>
+    <text x="690" y="42" class="node-label" fill="#f97316">RUSSIA</text>
+  </g>
+  <!-- USA -->
+  <g class="node" id="node-usa" style="cursor:pointer" onclick="showTooltip(event,'usa')">
+    <circle cx="155" cy="135" r="11" class="node-circle" fill="#f97316" stroke="#fff" fill-opacity="0.85"/>
+    <text x="155" y="125" class="node-label" fill="#f97316">USA</text>
+  </g>
+  <!-- Australia -->
+  <g class="node" id="node-australia" style="cursor:pointer" onclick="showTooltip(event,'australia')">
+    <circle cx="878" cy="340" r="9" class="node-circle" fill="#14b8a6" stroke="#fff" fill-opacity="0.85"/>
+    <text x="878" y="356" class="node-label" fill="#14b8a6">AUSTRALIA</text>
+  </g>
+  <!-- Norway -->
+  <g class="node" id="node-norway" style="cursor:pointer" onclick="showTooltip(event,'norway')">
+    <circle cx="490" cy="35" r="7" class="node-circle" fill="#14b8a6" stroke="#fff" fill-opacity="0.85"/>
+    <text x="490" y="25" class="node-label" fill="#14b8a6">NORWAY</text>
+  </g>
+
+  <!-- IMPORTERS -->
+  <!-- China -->
+  <g class="node" id="node-china" style="cursor:pointer" onclick="showTooltip(event,'china')">
+    <circle cx="820" cy="138" r="12" class="node-circle" fill="#3b82f6" stroke="#fff" fill-opacity="0.85"/>
+    <text x="820" y="128" class="node-label" fill="#3b82f6">CHINA</text>
+  </g>
+  <!-- India -->
+  <g class="node" id="node-india" style="cursor:pointer" onclick="showTooltip(event,'india')">
+    <circle cx="715" cy="235" r="11" class="node-circle" fill="#3b82f6" stroke="#fff" fill-opacity="0.85"/>
+    <text x="715" y="250" class="node-label" fill="#3b82f6">INDIA</text>
+  </g>
+  <!-- Japan -->
+  <g class="node" id="node-japan" style="cursor:pointer" onclick="showTooltip(event,'japan')">
+    <circle cx="907" cy="118" r="9" class="node-circle" fill="#3b82f6" stroke="#fff" fill-opacity="0.85"/>
+    <text x="907" y="108" class="node-label" fill="#3b82f6">JAPAN</text>
+  </g>
+  <!-- South Korea -->
+  <g class="node" id="node-korea" style="cursor:pointer" onclick="showTooltip(event,'korea')">
+    <circle cx="882" cy="126" r="7" class="node-circle" fill="#3b82f6" stroke="#fff" fill-opacity="0.8"/>
+    <text x="882" y="116" class="node-label" fill="#3b82f6">S.KOREA</text>
+  </g>
+  <!-- Europe -->
+  <g class="node" id="node-europe" style="cursor:pointer" onclick="showTooltip(event,'europe')">
+    <circle cx="477" cy="83" r="11" class="node-circle" fill="#3b82f6" stroke="#fff" fill-opacity="0.85"/>
+    <text x="477" y="73" class="node-label" fill="#3b82f6">EUROPE</text>
+  </g>
+  <!-- Pakistan -->
+  <g class="node" id="node-pakistan" style="cursor:pointer" onclick="showTooltip(event,'pakistan')">
+    <circle cx="668" cy="188" r="6" class="node-circle" fill="#f59e0b" stroke="#fff" fill-opacity="0.85"/>
+    <text x="668" y="200" class="node-label" fill="#f59e0b">PAK</text>
+  </g>
+
+  <!-- Strait of Hormuz label -->
+  <text x="655" y="225" text-anchor="middle" font-size="8" fill="#ef4444" font-family="Space Grotesk" font-weight="600" class="war-layer">⚠ STRAIT OF HORMUZ</text>
+
+  <!-- LEGEND BOX -->
+  <g transform="translate(20,380)">
+    <rect width="180" height="100" rx="4" fill="rgba(13,17,23,0.9)" stroke="#1e2530"/>
+    <text x="10" y="18" font-size="9" fill="#6b7280" font-family="Space Grotesk" font-weight="600" letter-spacing="1">NODE TYPES</text>
+    <circle cx="18" cy="33" r="5" fill="#f97316" opacity="0.85"/>
+    <text x="28" y="37" font-size="9" fill="#f97316" font-family="Space Grotesk">Major Oil Exporter</text>
+    <circle cx="18" cy="50" r="5" fill="#14b8a6" opacity="0.85"/>
+    <text x="28" y="54" font-size="9" fill="#14b8a6" font-family="Space Grotesk">LNG Exporter</text>
+    <circle cx="18" cy="67" r="5" fill="#3b82f6" opacity="0.85"/>
+    <text x="28" y="71" font-size="9" fill="#3b82f6" font-family="Space Grotesk">Major Importer</text>
+    <circle cx="18" cy="84" r="5" fill="#ef4444" opacity="0.85"/>
+    <text x="28" y="88" font-size="9" fill="#ef4444" font-family="Space Grotesk">War Zone / Disrupted</text>
+  </g>
+
+  <!-- Volume labels on key routes -->
+  <text x="760" y="145" font-size="8" fill="#f97316" font-family="Space Grotesk" opacity="0.7">11.1M bpd</text>
+  <text x="470" y="168" font-size="8" fill="#f97316" font-family="Space Grotesk" opacity="0.7">9.3M bpd</text>
+  <text x="570" y="128" font-size="8" fill="#14b8a6" font-family="Space Grotesk" opacity="0.8">77MT/yr ⛔</text>
+  <text x="310" y="96" font-size="8" fill="#14b8a6" font-family="Space Grotesk" opacity="0.8">102MT/yr</text>
+
+</svg>
+</div>
+
+<!-- TOOLTIP -->
+<div class="tooltip" id="tooltip"></div>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-val" style="color:#f97316">21M</div>
+    <div class="stat-label">Bbl/Day via Hormuz</div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <div class="stat-val" style="color:#ef4444">96%</div>
+    <div class="stat-label">Hormuz Reduction</div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <div class="stat-val" style="color:#14b8a6">411MT</div>
+    <div class="stat-label">Global LNG 2024</div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <div class="stat-val" style="color:#14b8a6">20%</div>
+    <div class="stat-label">Qatar Share (Offline)</div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <div class="stat-val" style="color:#a855f7">31MT</div>
+    <div class="stat-label">India LPG/Year</div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <div class="stat-val" style="color:#f97316">$120</div>
+    <div class="stat-label">Oil Peak (Brent)</div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <div class="stat-val" style="color:#ef4444">+70%</div>
+    <div class="stat-label">EU Gas Price Spike</div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <div class="stat-val" style="color:#3b82f6">22</div>
+    <div class="stat-label">Exporting Nations</div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <div class="stat-val" style="color:#3b82f6">48</div>
+    <div class="stat-label">Importing Nations</div>
+  </div>
+</div>
+
+<script>
+// Tooltip data
+const nodeData = {
+  saudi: {
+    flag: '🇸🇦', name: 'Saudi Arabia',
+    type: '🛢️ Oil Exporter',
+    color: '#f97316',
+    rows: [
+      ['Oil production', '12.1M bbl/day'],
+      ['Exports', '7.4M bbl/day'],
+      ['Main buyers', 'China, India, Japan'],
+      ['Aramco reserves', '260B barrels'],
+    ],
+    note: 'World\'s largest oil exporter. Saudi Aramco produces ~12% of global oil. Shaybah oil field targeted by Iranian drones March 2026.'
+  },
+  uae: {
+    flag: '🇦🇪', name: 'UAE / Gulf States',
+    type: '🛢️ Oil + Gas Exporter',
+    color: '#f97316',
+    rows: [
+      ['UAE oil exports', '~3M bbl/day'],
+      ['Bahrain LNG', 'Force Majeure declared'],
+      ['Dubai airport', 'Hit by Iranian drones'],
+      ['Al Udeid (Qatar)', 'US base — struck'],
+    ],
+    note: 'UAE hit by 1,700+ Iranian drones/missiles since Feb 28. More strikes than even Israel. Bapco Bahrain refinery shut down.'
+  },
+  qatar: {
+    flag: '🇶🇦', name: 'Qatar',
+    type: '🧊 LNG Superpower',
+    color: '#14b8a6',
+    rows: [
+      ['LNG exports', '77 MT/year (20% of world)'],
+      ['North Field', 'Largest gas field on Earth'],
+      ['Status', '⛔ OFFLINE — Force Majeure'],
+      ['Customers', 'Europe, Japan, India, China'],
+    ],
+    note: 'Ras Laffan LNG facility hit by Iranian drones. Force Majeure declared March 4. Hosts largest US air base (Al Udeid). Also bombing both sides — uniquely vulnerable.'
+  },
+  iran: {
+    flag: '🇮🇷', name: 'Iran',
+    type: '⚔️ Active War Zone',
+    color: '#ef4444',
+    rows: [
+      ['War status', 'Day 12 — active conflict'],
+      ['Pre-war oil', '3.4M bbl/day capacity'],
+      ['Gas reserves', '2nd largest in world'],
+      ['Hormuz', 'Mined + drones blocking'],
+    ],
+    note: 'Shares North Dome gas field with Qatar. Could have been world\'s 2nd largest LNG exporter — blocked by 40+ years of sanctions. Now actively mining Hormuz.'
+  },
+  russia: {
+    flag: '🇷🇺', name: 'Russia',
+    type: '🛢️ Oil + Gas Giant',
+    color: '#f97316',
+    rows: [
+      ['Gas reserves', '#1 in world — 1,688 BCM'],
+      ['Oil production', '10.9M bbl/day'],
+      ['EU supply', 'Largely sanctioned'],
+      ['India/China', 'Major buyers at discount'],
+    ],
+    note: 'Sanctions removed Russia from Western markets. India now buys 20% of oil from Russia at $15-20 discount. Providing Iran satellite intelligence during war.'
+  },
+  usa: {
+    flag: '🇺🇸', name: 'United States',
+    type: '🛢️🧊 Oil + LNG Exporter',
+    color: '#f97316',
+    rows: [
+      ['LNG exports', '102 MT/year — World #1'],
+      ['Oil production', '13.3M bbl/day — Record'],
+      ['Capacity', 'Running at 100% — cannot add'],
+      ['SPR reserves', '~700M barrels'],
+    ],
+    note: 'Largest LNG exporter since 2023. US accounts for 57% of Europe\'s LNG imports in H1 2025. Cannot increase production short-term — new terminals only ready 2027-28.'
+  },
+  australia: {
+    flag: '🇦🇺', name: 'Australia',
+    type: '🧊 LNG Exporter',
+    color: '#14b8a6',
+    rows: [
+      ['LNG exports', '~80 MT/year'],
+      ['Main buyers', 'Japan (40%), China, Korea'],
+      ['Long-term contracts', 'Mostly locked in to Asia'],
+      ['Outlook', 'Declining — gas field depletion'],
+    ],
+    note: 'Sends military surveillance aircraft to Middle East. Mostly committed to long-term Asian contracts — limited spot cargo available for India/Europe during crisis.'
+  },
+  norway: {
+    flag: '🇳🇴', name: 'Norway',
+    type: '🧊 Pipeline Gas Exporter',
+    color: '#14b8a6',
+    rows: [
+      ['Gas to Europe', '29% of EU imports'],
+      ['Method', 'Pipeline only — cannot ship to Asia'],
+      ['Capacity', 'Already at maximum'],
+      ['Cannot replace', 'Qatar LNG — different infrastructure'],
+    ],
+    note: 'Europe\'s most important gas supplier after Russia sanctions. Pipeline-only means it cannot help Asia at all. Already at full capacity.'
+  },
+  china: {
+    flag: '🇨🇳', name: 'China',
+    type: '🔵 Largest Oil Importer',
+    color: '#3b82f6',
+    rows: [
+      ['Oil imports', '11.1M bbl/day — World #1'],
+      ['LNG imports', '26.6% from Middle East'],
+      ['Russian oil', 'Primary buyer (81% of Russia exports)'],
+      ['Hormuz ships', 'Sailing freely — Iran allows'],
+    ],
+    note: 'Buying cheap Iranian oil + sailing ships freely through Hormuz. Deploying naval forces for "Maritime Security Belt 2026" exercises with Iran and Russia. Sending ceasefire envoy.'
+  },
+  india: {
+    flag: '🇮🇳', name: 'India',
+    type: '🔵 Major Importer',
+    color: '#3b82f6',
+    rows: [
+      ['Oil storage', '~74 days'],
+      ['Gas storage', '5-7 days only ⚠️'],
+      ['LPG users', '332 million households'],
+      ['Hormuz dependency', '52% of imports'],
+    ],
+    note: 'Essential Commodities Act invoked. Restaurants in Bengaluru, Mumbai, Chennai shutting kitchens. 5 state elections approaching. Buying Russian crude at discount with US sanctions waiver.'
+  },
+  japan: {
+    flag: '🇯🇵', name: 'Japan',
+    type: '🔵 Critical LNG Importer',
+    color: '#3b82f6',
+    rows: [
+      ['LNG storage', '7-10 days only 🚨'],
+      ['Oil storage', '~150 days ✅'],
+      ['Qatar dependency', 'Major LNG supplier offline'],
+      ['Energy imports', '95% from outside Japan'],
+    ],
+    note: 'Most vulnerable developed economy. Almost entirely import-dependent for energy. 7-10 days LNG storage means crisis hits faster than anywhere else.'
+  },
+  korea: {
+    flag: '🇰🇷', name: 'South Korea',
+    type: '🔵 LNG Importer',
+    color: '#3b82f6',
+    rows: [
+      ['LNG storage', '10-14 days ⚠️'],
+      ['Qatar imports', 'Significant portion'],
+      ['Semiconductor fabs', 'Power at risk'],
+      ['Samsung/SK Hynix', 'Production vulnerable'],
+    ],
+    note: 'Korean chipmakers Samsung and SK Hynix could face power constraints. Korea\'s chips power AI data centers worldwide — vulnerability with global implications.'
+  },
+  europe: {
+    flag: '🇪🇺', name: 'Europe',
+    type: '🔵 Gas Importer',
+    color: '#3b82f6',
+    rows: [
+      ['Gas storage', '30% full — critically low'],
+      ['Spring refill season', 'Disrupted — next winter at risk'],
+      ['Gas price spike', '+70% in 4 days'],
+      ['Qatar dependency', 'Italy 30%, Poland 17%'],
+    ],
+    note: 'EU spent €258B on LNG imports 2022-2025. Storage at 30% entering critical spring refilling season. Belgium at 25.5% — most vulnerable. US LNG now 57% of EU imports.'
+  },
+  pakistan: {
+    flag: '🇵🇰', name: 'Pakistan',
+    type: '⚠️ Severe Risk',
+    color: '#f59e0b',
+    rows: [
+      ['Oil reserves', '~20 days only'],
+      ['Gas storage', '3-5 days 🚨'],
+      ['LNG dependency', 'Qatar primary supplier'],
+      ['Industry status', 'Shutting down'],
+    ],
+    note: 'Most acutely affected country outside war zone. Already had severe gas crisis pre-war. Industries shutting down. Domestic cooking gas rationing beginning.'
+  }
+};
+
+// Layer visibility
+const layers = { oil: true, lng: true, lpg: true, war: true };
+
+function toggleLayer(type, btn) {
+  if (type === 'all') {
+    Object.keys(layers).forEach(k => layers[k] = true);
+    document.querySelectorAll('.btn').forEach(b => {
+      if (b.classList.contains('oil-btn')) b.classList.add('active');
+      if (b.classList.contains('lng-btn')) b.classList.add('active');
+      if (b.classList.contains('lpg-btn')) b.classList.add('active');
+      if (b.classList.contains('war-btn')) b.classList.add('active');
+    });
+    updateVisibility();
+    return;
+  }
+  layers[type] = !layers[type];
+  btn.classList.toggle('active', layers[type]);
+  updateVisibility();
+}
+
+function updateVisibility() {
+  document.querySelectorAll('.flow-line').forEach(el => {
+    const classes = el.classList;
+    let show = false;
+    if (layers.oil && classes.contains('oil')) show = true;
+    if (layers.lng && classes.contains('lng')) show = true;
+    if (layers.lpg && classes.contains('lpg')) show = true;
+    if (layers.war && classes.contains('war')) show = true;
+    el.classList.toggle('visible', show);
+  });
+  document.querySelectorAll('.war-layer').forEach(el => {
+    el.style.opacity = layers.war ? '1' : '0';
+  });
+}
+
+function resetView() {
+  Object.keys(layers).forEach(k => layers[k] = true);
+  document.querySelectorAll('.btn').forEach(b => {
+    if (b.classList.contains('oil-btn')) b.classList.add('active');
+    if (b.classList.contains('lng-btn')) b.classList.add('active');
+    if (b.classList.contains('lpg-btn')) b.classList.add('active');
+    if (b.classList.contains('war-btn')) b.classList.add('active');
+  });
+  updateVisibility();
+}
+
+function showTooltip(event, id) {
+  const data = nodeData[id];
+  if (!data) return;
+  const tt = document.getElementById('tooltip');
+
+  let rows = data.rows.map(r =>
+    `<div class="tooltip-row"><span class="tooltip-label">${r[0]}</span><span class="tooltip-val">${r[1]}</span></div>`
+  ).join('');
+
+  tt.innerHTML = `
+    <div class="tooltip-title" style="color:${data.color}">${data.flag} ${data.name}</div>
+    <div style="font-size:10px;color:${data.color};margin-bottom:6px;font-weight:600">${data.type}</div>
+    ${rows}
+    <div class="tooltip-divider"></div>
+    <div class="tooltip-note">${data.note}</div>
+  `;
+
+  const rect = document.querySelector('.map-container').getBoundingClientRect();
+  let x = event.clientX - rect.left + 12;
+  let y = event.clientY - rect.top + 12;
+
+  // Prevent overflow
+  if (x + 270 > rect.width) x = x - 280;
+  if (y + 250 > rect.height) y = y - 200;
+
+  tt.style.left = x + 'px';
+  tt.style.top = y + 'px';
+  tt.classList.add('visible');
+}
+
+// Hide tooltip on click elsewhere
+document.querySelector('.map-container').addEventListener('click', function(e) {
+  if (!e.target.closest('.node')) {
+    document.getElementById('tooltip').classList.remove('visible');
+  }
+});
+
+// Animate flow lines
+document.querySelectorAll('.flow-line').forEach(line => {
+  const length = line.getTotalLength ? line.getTotalLength() : 200;
+  line.style.strokeDasharray = line.classList.contains('war') ? '6,4' :
+    line.classList.contains('lpg') ? '4,3' :
+    line.classList.contains('lng') ? '6,3' : '8,4';
+  line.style.animation = `dash ${2 + Math.random()*2}s linear infinite`;
+});
+
+// Initial state
+updateVisibility();
+</script>
+</body>
+</html>
